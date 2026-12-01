@@ -1,0 +1,267 @@
+import { useState } from 'react'
+import { supabase } from '../lib/supabase'
+
+export default function Auth({ onClose }) {
+  const [mode, setMode] = useState('login')
+  const [name, setName] = useState('')
+  const [phone, setPhone] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState('')
+
+  // Save profile in Supabase
+  async function saveProfile(user, phoneNumber = '', fullName = '') {
+    const { error } = await supabase
+      .from('profiles')
+      .upsert(
+        {
+          id: user.id,
+          full_name:
+            fullName ||
+            user.user_metadata?.full_name ||
+            user.user_metadata?.name ||
+            '',
+          phone:
+            phoneNumber ||
+            user.user_metadata?.phone ||
+            '',
+          email: user.email
+        },
+        { onConflict: 'id' }
+      )
+
+    if (error) throw error
+  }
+
+  // Google Login / Signup
+  async function handleGoogleLogin() {
+    if (!supabase) {
+      setMessage('Supabase is not configured.')
+      return
+    }
+
+    // Mandatory signup validation
+    if (mode === 'signup') {
+      if (!name.trim()) {
+        setMessage('Please enter your full name.')
+        return
+      }
+
+      const cleanPhone = phone.replace(/\D/g, '')
+
+      if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+        setMessage('Please enter a valid 10-digit Indian mobile number.')
+        return
+      }
+
+      // Save details before Google redirects the browser
+      localStorage.setItem(
+        'pendingGoogleProfile',
+        JSON.stringify({
+          name: name.trim(),
+          phone: cleanPhone
+        })
+      )
+    }
+
+    setLoading(true)
+    setMessage('')
+
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin
+        }
+      })
+
+      if (error) throw error
+
+    } catch (error) {
+      localStorage.removeItem('pendingGoogleProfile')
+      setMessage(error.message)
+      setLoading(false)
+    }
+  }
+
+  // Email Login and Registration
+  async function handleSubmit(e) {
+    e.preventDefault()
+    setMessage('')
+
+    if (!supabase) {
+      setMessage('Supabase is not configured.')
+      return
+    }
+
+    setLoading(true)
+
+    try {
+      if (mode === 'signup') {
+        const cleanPhone = phone.replace(/\D/g, '')
+
+        if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
+          throw new Error('Enter a valid 10-digit Indian mobile number.')
+        }
+
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: name.trim(),
+              phone: cleanPhone
+            }
+          }
+        })
+
+        if (error) throw error
+
+        if (data.session) {
+          await saveProfile(data.user, cleanPhone, name.trim())
+          setMessage('Account created successfully!')
+          onClose?.()
+        } else {
+          setMessage(
+            'Registration successful! Please check your email to confirm your account.'
+          )
+        }
+
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password
+        })
+
+        if (error) throw error
+
+        await saveProfile(data.user)
+
+        setMessage('Login successful!')
+        onClose?.()
+      }
+
+    } catch (error) {
+      setMessage(error.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <div className="auth-overlay">
+      <div className="auth-box">
+
+        <button
+          className="auth-close"
+          onClick={onClose}
+          type="button"
+        >
+          ×
+        </button>
+
+        <h2>
+          {mode === 'login' ? 'Welcome Back!' : 'Join RouteMatee'}
+        </h2>
+
+        <p>
+          {mode === 'login'
+            ? 'Log in to continue your journey.'
+            : 'Create your account and start sharing rides.'}
+        </p>
+
+        {/* GOOGLE LOGIN / SIGNUP */}
+        <button
+          type="button"
+          className="google-login"
+          onClick={handleGoogleLogin}
+          disabled={loading}
+        >
+          <span className="google-icon">G</span>
+          {loading ? 'Please wait...' : 'Continue with Google'}
+        </button>
+
+        <div className="auth-divider">
+          <span>OR</span>
+        </div>
+
+        {/* EMAIL LOGIN / SIGNUP */}
+        <form onSubmit={handleSubmit}>
+
+          {mode === 'signup' && (
+            <>
+              <input
+                type="text"
+                placeholder="Full Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                required
+              />
+
+              <input
+                type="tel"
+                placeholder="10-digit Mobile Number"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                maxLength={10}
+                required
+              />
+            </>
+          )}
+
+          <input
+            type="email"
+            placeholder="Email Address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+          />
+
+          <input
+            type="password"
+            placeholder="Password (minimum 6 characters)"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            minLength={6}
+            required
+          />
+
+          <button
+            type="submit"
+            className="auth-submit"
+            disabled={loading}
+          >
+            {loading
+              ? 'Please wait...'
+              : mode === 'login'
+                ? 'Log In'
+                : 'Create Account'}
+          </button>
+
+        </form>
+
+        {message && (
+          <p className="auth-message">{message}</p>
+        )}
+
+        <div className="auth-switch">
+          {mode === 'login'
+            ? "Don't have an account?"
+            : 'Already have an account?'}
+
+          <button
+            type="button"
+            onClick={() => {
+              setMode(mode === 'login' ? 'signup' : 'login')
+              setMessage('')
+            }}
+          >
+            {mode === 'login' ? 'Sign Up' : 'Log In'}
+          </button>
+        </div>
+
+      </div>
+    </div>
+  )
+}

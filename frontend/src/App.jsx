@@ -1,128 +1,1910 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import {
   ArrowRight, ArrowUpRight, MapPin, CalendarDays, Clock3, Users,
   ShieldCheck, Route, MessageCircle, Wallet, Menu, X, Leaf, CarFront,
   CheckCircle2, Navigation, ChevronDown
 } from 'lucide-react'
-import { searchJourneys } from './lib/api'
+import { searchJourneys, publishJourney } from './lib/api'
+import Auth from './components/Auth'
+import { supabase } from './lib/supabase'
+import LocationPicker from './components/LocationPicker'
+import RoutePreviewMap from './components/RoutePreviewMap'
+export default function App() {
+    // FORM STATE
+  const [form, setForm] = useState({
+    pickup: '',
+    destination: '',
+    date: '',
+    time: '',
+    passengers: '1'
+  })
 
-const journeyTypes = [
-  { id: 'now', title: 'Travel now', desc: 'Find passengers travelling immediately.', icon: Navigation, tag: 'On-demand' },
-  { id: 'scheduled', title: 'Schedule a ride', desc: 'Plan ahead and connect before you leave.', icon: CalendarDays, tag: 'Plan ahead' },
-  { id: 'commute', title: 'Daily commute', desc: 'Find regular partners for work or college.', icon: Route, tag: 'Recurring' }
-]
+  const [type, setType] = useState('scheduled')
+  const [formMode, setFormMode] = useState('search')
 
-const steps = [
-  ['01', 'Create your account', 'Sign up and set up a profile with the details you choose to share.'],
-  ['02', 'Enter your journey', 'Add your pickup, destination, date and preferred departure time.'],
-  ['03', 'Find compatible routes', 'Discover people whose journeys overlap with yours.'],
-  ['04', 'Connect privately', 'Send or accept a request and discuss the details in chat.'],
-  ['05', 'Agree on the journey', 'Confirm the plan together, with mutual consent.'],
-  ['06', 'Split the expenses', 'Independently arrange your cab and agree how to share the cost.']
-]
+const [publishDetails, setPublishDetails] = useState({
+  availableSeats: '3',
+  estimatedFare: '',
+  vehicleType: 'car'
+})
 
-const features = [
-  { icon: Route, title: 'Intelligent route matching', desc: 'Discover journeys with a shared direction, not just an identical destination.' },
-  { icon: MapPin, title: 'Local and intercity', desc: 'Search for nearby trips, airport journeys and longer intercity routes.' },
-  { icon: ShieldCheck, title: 'Trust-focused profiles', desc: 'Verification and reporting tools designed to support safer connections.' },
-  { icon: MessageCircle, title: 'Private messaging', desc: 'Talk through pickup points, timing and plans before agreeing.' },
-  { icon: Wallet, title: 'Fair cost sharing', desc: 'Discuss and agree on expenses directly with your travel partners.' },
-  { icon: CalendarDays, title: 'Flexible journeys', desc: 'Look for immediate, scheduled or recurring commute partners.' }
-]
+  const [status, setStatus] = useState({
+    loading: false,
+    message: '',
+    error: false
+  })
+  // MATCHING JOURNEYS
+const [matchingJourneys, setMatchingJourneys] = useState([])
+// BOOKING BUTTON STATUS
+const [sentBookingIds, setSentBookingIds] = useState([])
+const [bookingSubmittingId, setBookingSubmittingId] = useState(null)
+// PUBLISHER BOOKING REQUESTS
+const [bookingRequests, setBookingRequests] = useState([])
+// PASSENGER BOOKING REQUESTS
+const [passengerRequests, setPassengerRequests] = useState([])
+const [showPreviousRides, setShowPreviousRides] = useState(false)
+// RIDE RATING STATE
+const [rideRatings, setRideRatings] = useState({})
+const [ratingSubmittingId, setRatingSubmittingId] = useState(null)
+const [savedRatings, setSavedRatings] = useState([])
+const [passengerBookingLoading, setPassengerBookingLoading] = useState(false)
+const [bookingLoading, setBookingLoading] = useState(false)
+ // AUTHENTICATION STATE
+const [authUser, setAuthUser] = useState(null)
+const [showAuth, setShowAuth] = useState(false)
+const [showProfileMenu, setShowProfileMenu] = useState(false)
+const [showManageAccount, setShowManageAccount] = useState(false)
 
-function App() {
-  const [type, setType] = useState('now')
+// PROFILE COMPLETION STATE
+const [showProfileCompletion, setShowProfileCompletion] = useState(false)
+const [profileName, setProfileName] = useState('')
+const [profilePhone, setProfilePhone] = useState('')
+const [profileSaving, setProfileSaving] = useState(false)
+
+  // MENU STATE
   const [mobileOpen, setMobileOpen] = useState(false)
-  const [form, setForm] = useState({ pickup: '', destination: '', date: '', time: '', passengers: '1' })
-  const [status, setStatus] = useState({ loading: false, message: '', error: false })
 
-  const update = (key) => (e) => setForm({ ...form, [key]: e.target.value })
-  async function submit(e) {
-    e.preventDefault()
-    if (!form.pickup.trim() || !form.destination.trim()) {
-      setStatus({ loading: false, message: 'Please enter both pickup and destination.', error: true }); return
+  // MAP LOCATION STATE
+  const [showLocationPicker, setShowLocationPicker] = useState(false)
+  const [locationType, setLocationType] = useState('pickup')
+
+  const [locationCoordinates, setLocationCoordinates] = useState({
+    pickup: null,
+    destination: null
+  })
+
+  // JOURNEY TYPES
+  const journeyTypes = [
+    {
+      id: 'now',
+      title: 'Leaving now',
+      desc: 'Find a ride starting soon',
+      tag: 'NOW',
+      icon: CarFront
+    },
+    {
+      id: 'scheduled',
+      title: 'Schedule a ride',
+      desc: 'Plan your journey in advance',
+      tag: 'PLAN AHEAD',
+      icon: CalendarDays
+    },
+    {
+      id: 'commute',
+      title: 'Daily commute',
+      desc: 'Find regular travel partners',
+      tag: 'ROUTINE',
+      icon: Route
     }
-    if (form.pickup.trim().toLowerCase() === form.destination.trim().toLowerCase()) {
-      setStatus({ loading: false, message: 'Pickup and destination must be different.', error: true }); return
+  ]
+
+  // HOW IT WORKS
+ const steps = [
+  [1, 'Enter your route', 'Choose your pickup and destination on the map.'],
+  [2, 'Choose your journey', 'Select Leaving Now, Schedule a Ride or Daily Commute.'],
+  [3, 'Find travel partners', 'Discover people travelling in the same direction.'],
+  [4, 'Compare journeys', 'Explore matching routes, timings and available seats.'],
+  [5, 'Connect with travellers', 'Send a request and coordinate your journey.'],
+  [6, 'Share the ride', 'Travel together and split the transportation cost.']
+]
+  // FEATURES
+  const features = [
+    {
+      icon: MapPin,
+      title: 'Smart route discovery',
+      desc: 'Find people travelling along your route.'
+    },
+    {
+      icon: Wallet,
+      title: 'Share travel costs',
+      desc: 'Connect with others and split the journey expenses.'
+    },
+    {
+      icon: ShieldCheck,
+      title: 'Travel with confidence',
+      desc: 'Connect through your registered account.'
     }
-    setStatus({ loading: true, message: '', error: false })
+  ]
+
+  // UPDATE FORM FIELDS
+  function update(field) {
+    return e => setForm(prev => ({
+      ...prev,
+      [field]: e.target.value
+    }))
+  }
+// HANDLE JOURNEY TYPE SELECTION
+function handleJourneyTypeSelect(selectedType) {
+  setType(selectedType)
+
+  setMatchingJourneys([])
+
+  setStatus({
+    loading: false,
+    message: '',
+    error: false
+  })
+
+  if (selectedType === 'now') {
+    const now = new Date()
+
+    const today =
+      `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+
+    const currentTime =
+      `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+
+    setForm(prev => ({
+      ...prev,
+      date: today,
+      time: currentTime
+    }))
+  }
+}
+  // OPEN MAP
+  function openLocationPicker(type) {
+    setLocationType(type)
+    setShowLocationPicker(true)
+  }
+
+  // SAVE SELECTED LOCATION
+  function handleLocationSelect(location) {
+    setForm(prev => ({
+      ...prev,
+      [locationType]: location.name
+    }))
+
+    setLocationCoordinates(prev => ({
+      ...prev,
+      [locationType]: {
+        latitude: location.latitude,
+        longitude: location.longitude
+      }
+    }))
+  }
+
+  // CHECK LOGIN SESSION AND SAVE GOOGLE PROFILE
+useEffect(() => {
+  let mounted = true
+
+  async function processUser(user) {
+    if (!user || !mounted) return
+
     try {
-      const result = await searchJourneys({ ...form, journeyType: type })
-      setStatus({ loading: false, message: result.message || 'Your search has been received. Matching journeys will appear here when available.', error: false })
-    } catch (err) {
-      setStatus({ loading: false, message: `${err.message} Make sure the backend is running.`, error: true })
+      // Check whether Google signup details are waiting
+      const pendingData = localStorage.getItem('pendingGoogleProfile')
+
+      if (pendingData) {
+        const pendingProfile = JSON.parse(pendingData)
+
+        setProfileName(pendingProfile.name || '')
+        setProfilePhone(pendingProfile.phone || '')
+
+        const { error } = await supabase
+          .from('profiles')
+          .upsert({
+            id: user.id,
+            full_name: pendingProfile.name,
+            phone: pendingProfile.phone,
+            email: user.email
+          }, {
+            onConflict: 'id'
+          })
+
+        if (error) throw error
+
+        localStorage.removeItem('pendingGoogleProfile')
+        setShowProfileCompletion(false)
+        return
+      }
+
+      // Otherwise, check the existing profile
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('full_name, phone')
+        .eq('id', user.id)
+        .maybeSingle()
+
+      if (error) throw error
+
+      if (!profile || !profile.full_name || !profile.phone) {
+        setProfileName(
+          profile?.full_name ||
+          user.user_metadata?.full_name ||
+          user.user_metadata?.name ||
+          ''
+        )
+
+        setProfilePhone(
+          profile?.phone ||
+          user.user_metadata?.phone ||
+          ''
+        )
+
+        setShowProfileCompletion(true)
+      } else {
+        setShowProfileCompletion(false)
+      }
+
+    } catch (error) {
+      console.error('Profile processing error:', error)
+      setShowProfileCompletion(true)
     }
   }
 
-  const nav = <><a href="#home" onClick={() => setMobileOpen(false)}>Home</a><a href="#how" onClick={() => setMobileOpen(false)}>How it works</a><a href="#find" onClick={() => setMobileOpen(false)}>Find a ride</a><a href="#about" onClick={() => setMobileOpen(false)}>About</a></>
-  return <div>
-    <header className="header">
-      <div className="nav-wrap">
-        <a className="brand" href="#home" aria-label="RouteMatee home"><span className="brand-mark"><Route size={22}/></span><span>Route<span className="brand-light">Matee</span><small>TRAVEL TOGETHER</small></span></a>
-        <nav className="desktop-nav">{nav}</nav>
-        <div className="nav-actions"><a className="login" href="#signup">Log in</a><a className="btn btn-small" href="#signup">Sign up <ArrowUpRight size={15}/></a></div>
-        <button className="menu-btn" aria-label="Toggle menu" onClick={() => setMobileOpen(!mobileOpen)}>{mobileOpen ? <X/> : <Menu/>}</button>
-      </div>
-      {mobileOpen && <nav className="mobile-nav">{nav}<a href="#signup">Log in / Sign up</a></nav>}
-    </header>
+  // Get existing session
+  supabase.auth.getSession().then(({ data: { session } }) => {
+    if (!mounted) return
 
-    <main>
-      <section className="hero section" id="home">
-        <div className="hero-copy">
-          <div className="eyebrow"><span className="pulse"></span> A smarter way to share your journey</div>
-          <h1>Your destination,<br/><em>someone else’s too.</em></h1>
-          <p className="hero-sub">Find people travelling your way, share a cab and split the cost. Travel smarter, together.</p>
-          <div className="hero-buttons"><a className="btn" href="#find">Find travel partners <ArrowRight size={17}/></a><a className="text-link" href="#how">See how it works <ArrowUpRight size={16}/></a></div>
-          <div className="hero-note"><ShieldCheck size={17}/> Connect first. Decide together. Travel on your terms.</div>
-        </div>
-        <div className="hero-art" aria-label="Illustration of two routes meeting on a map">
-          <div className="art-top"><span><span className="live-dot"></span> YOUR ROUTE, CONNECTED</span><span className="art-menu">•••</span></div>
-          <div className="map-art">
-            <div className="map-grid"></div>
-            <svg viewBox="0 0 520 340" role="img" aria-label="Illustrative route map with two paths meeting">
-              <path d="M-10 270 C100 245 90 120 200 150 S330 260 530 55" fill="none" stroke="#dce6dd" strokeWidth="25" strokeLinecap="round"/>
-              <path d="M-10 270 C100 245 90 120 200 150 S330 260 530 55" fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="7 10"/>
-              <path d="M55 300 C145 245 155 205 250 185 S370 145 450 5" fill="none" stroke="#b7e36a" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 10"/>
-              <path d="M55 300 C145 245 155 205 250 185 S370 145 450 5" fill="none" stroke="#123d2a" strokeWidth="3" strokeLinecap="round"/>
-              <circle cx="55" cy="300" r="10" fill="#123d2a" stroke="#fff" strokeWidth="4"/><circle cx="450" cy="5" r="10" fill="#b7e36a" stroke="#123d2a" strokeWidth="4"/>
-              <circle cx="250" cy="185" r="18" fill="#fff" stroke="#b7e36a" strokeWidth="5"/><path d="M244 185h12m-6-6v12" stroke="#123d2a" strokeWidth="2"/>
-            </svg>
-            <div className="map-label label-start"><span className="pin-dot"></span><b>Pickup point</b><small>Your starting place</small></div>
-            <div className="map-label label-end"><span className="pin-dot lime"></span><b>Shared direction</b><small>Routes come together</small></div>
-            <div className="map-chip"><CarFront size={16}/> One journey. Shared costs.</div>
-          </div>
-          <div className="art-bottom"><span><b>RouteMatee</b><small>Illustrative route preview</small></span><span className="mini-route"><i></i><i></i><i></i></span></div>
-        </div>
-      </section>
+    const user = session?.user ?? null
+    setAuthUser(user)
 
-      <section className="search-section" id="find">
-        <div className="search-heading"><div><div className="eyebrow">START YOUR JOURNEY</div><h2>Where are you headed?</h2><p>Tell us a little about your trip. We’ll help you find people going your way.</p></div><span className="search-badge"><Leaf size={15}/> Share the ride, not your privacy</span></div>
-        <div className="journey-tabs">{journeyTypes.map(item => { const Icon = item.icon; return <button key={item.id} className={`journey-card ${type === item.id ? 'selected' : ''}`} onClick={() => setType(item.id)} aria-pressed={type === item.id}><span className="journey-icon"><Icon size={21}/></span><span className="journey-text"><b>{item.title}</b><small>{item.desc}</small></span><span className="journey-tag">{item.tag}</span></button> })}</div>
-        <form className="search-form" onSubmit={submit}>
-          <label className="field"><span>FROM</span><div><MapPin size={18}/><input value={form.pickup} onChange={update('pickup')} placeholder="Pickup location" required autoComplete="street-address"/></div></label>
-          <span className="swap-line"><ArrowRight size={18}/></span>
-          <label className="field"><span>TO</span><div><Navigation size={18}/><input value={form.destination} onChange={update('destination')} placeholder="Destination" required/></div></label>
-          <label className="field"><span>DATE</span><div><CalendarDays size={18}/><input type="date" value={form.date} onChange={update('date')} min={new Date().toISOString().slice(0,10)} required/></div></label>
-          <label className="field"><span>TIME</span><div><Clock3 size={18}/><input type="time" value={form.time} onChange={update('time')} required/></div></label>
-          <label className="field passengers"><span>PASSENGERS</span><div><Users size={18}/><select value={form.passengers} onChange={update('passengers')}><option value="1">1 passenger</option><option value="2">2 passengers</option><option value="3">3 passengers</option><option value="4">4 passengers</option></select><ChevronDown className="select-chevron" size={15}/></div></label>
-          <button className="btn search-submit" disabled={status.loading}>{status.loading ? 'Searching…' : 'Find travel partners'} <ArrowRight size={17}/></button>
-        </form>
-        {status.message && <div className={`form-message ${status.error ? 'error' : ''}`} role="status">{status.error ? '!' : <CheckCircle2 size={17}/>} {status.message}</div>}
-        <div className="map-preview"><div className="map-preview-visual"><div className="preview-road road-one"></div><div className="preview-road road-two"></div><div className="preview-path"></div><span className="preview-pin p1"><MapPin size={19}/></span><span className="preview-pin p2"><MapPin size={19}/></span><span className="preview-meet">Route overlap</span></div><div className="map-preview-copy"><span className="eyebrow">ROUTE MATCHING</span><h3>Going in the same direction?</h3><p>
-  RouteMatee is designed to find overlapping journeys,
-  even when travellers have different final destinations.
-</p><small>Map preview is illustrative and does not show live passenger locations.</small></div></div>
-      </section>
+    if (user) {
+      setTimeout(() => processUser(user), 0)
+    }
+  })
 
-      <section className="how-section section" id="how"><div className="section-heading"><div className="eyebrow">SIMPLE BY DESIGN</div><h2>Six steps. One shared journey.</h2><p>You stay in control at every step. Nothing is booked automatically.</p></div><div className="steps-grid">{steps.map(([n,t,d]) => <article className="step" key={n}><span className="step-number">{n}</span><h3>{t}</h3><p>{d}</p></article>)}</div></section>
+  // Listen for login and logout
+  const {
+    data: { subscription }
+  } = supabase.auth.onAuthStateChange((_event, session) => {
+    const user = session?.user ?? null
 
-      <section className="features-section"><div className="section section-inner"><div className="section-heading left"><div className="eyebrow">THE ROUTEMATEE DIFFERENCE</div><h2>More than sharing a cab.</h2><p>Thoughtful tools to make finding a compatible travel partner simpler.</p></div><div className="feature-grid">{features.map(({icon:Icon,title,desc})=><article className="feature" key={title}><span className="feature-icon"><Icon size={22}/></span><h3>{title}</h3><p>{desc}</p></article>)}</div></div></section>
+    if (!mounted) return
 
-      <section className="safety-section section" id="about"><div className="safety-card"><div className="safety-copy"><div className="eyebrow light">TRUST COMES FIRST</div><h2>Good journeys start with feeling safe.</h2><p>We’re building RouteMatee around informed choices, clear communication and mutual consent.</p><a className="btn btn-lime" href="#safety">Explore safety principles <ArrowRight size={17}/></a></div><div className="safety-list" id="safety"><div><ShieldCheck/><span><b>Mobile and email verification</b><small>Confirm control of contact details.</small></span></div><div><Users/><span><b>Ratings and reporting</b><small>Tools to share feedback and flag concerns.</small></span></div><div><MessageCircle/><span><b>Mutual consent</b><small>Connect only when both sides agree.</small></span></div><div><CheckCircle2/><span><b>Emergency guidance</b><small>Clear access to local emergency resources.</small></span></div></div></div></section>
+    setAuthUser(user)
 
-      <section className="cta-section section" id="signup"><div><div className="eyebrow">YOUR NEXT JOURNEY STARTS HERE</div><h2>Same route. Better together.</h2><p>Create your RouteMatee account and make your next journey a shared one.</p></div><a className="btn" href="mailto:hello@routematee.in?subject=RouteMatee%20early%20access">Get early access <ArrowUpRight size={17}/></a></section>
-    </main>
-    <footer className="footer"><div className="footer-main"><a className="brand brand-footer" href="#home"><span className="brand-mark"><Route size={22}/></span><span>Route<span className="brand-light">Matee</span><small>SAME ROUTE. SAME RIDE. HALF THE FARE.</small></span></a><p>An independent passenger-matching platform. You connect with fellow travellers and arrange transport independently.</p><div className="footer-links"><div><b>Explore</b><a href="#home">Home</a><a href="#how">How it works</a><a href="#find">Find a ride</a></div><div><b>RouteMatee</b><a href="#about">About us</a><a href="mailto:hello@routematee.in">Contact</a><a href="#safety">Safety guidelines</a></div><div><b>Information</b><a href="#privacy">Privacy policy</a><a href="#terms">Terms & conditions</a><a href="#faqs">FAQs</a></div></div></div><div className="footer-bottom"><span>© {new Date().getFullYear()} RouteMatee. All rights reserved.</span><span>Made for journeys across India <span className="india-dot">●</span></span></div></footer>
-  </div>
+    if (!user) {
+      setShowProfileCompletion(false)
+      return
+    }
+
+    setTimeout(() => processUser(user), 0)
+  })
+
+  return () => {
+    mounted = false
+    subscription.unsubscribe()
+  }
+}, [])
+  // SAVE GOOGLE USER PROFILE
+async function handleProfileCompletion(e) {
+  e.preventDefault()
+
+  if (!authUser) return
+
+  if (!profileName.trim() || !profilePhone.trim()) {
+    alert('Please enter your name and mobile number.')
+    return
+  }
+
+  setProfileSaving(true)
+
+  try {
+    const { error } = await supabase
+      .from('profiles')
+      .upsert({
+        id: authUser.id,
+        full_name: profileName.trim(),
+        phone: profilePhone.trim(),
+        email: authUser.email
+      }, {
+        onConflict: 'id'
+      })
+
+    if (error) throw error
+
+    setShowProfileCompletion(false)
+    alert('Your profile has been saved successfully!')
+
+  } catch (error) {
+    console.error('Profile saving error:', error)
+    alert(error.message)
+  } finally {
+    setProfileSaving(false)
+  }
 }
-export default App
+async function submit(e) {
+  e.preventDefault()
+  alert('Search button clicked!')
+
+  setMatchingJourneys([])
+
+  if (!form.pickup.trim() || !form.destination.trim()) {
+    setStatus({
+      loading: false,
+      message: 'Please select both pickup and destination locations.',
+      error: true
+    })
+    return
+  }
+
+  if (
+    form.pickup.trim().toLowerCase() ===
+    form.destination.trim().toLowerCase()
+  ) {
+    setStatus({
+      loading: false,
+      message: 'Pickup and destination must be different.',
+      error: true
+    })
+    return
+  }
+
+  if (!locationCoordinates.pickup || !locationCoordinates.destination) {
+    setStatus({
+      loading: false,
+      message: 'Please select both locations using the map.',
+      error: true
+    })
+    return
+  }
+
+  setStatus({ loading: true, message: '', error: false })
+
+  try {
+    const result = await searchJourneys({
+      ...form,
+      journeyType: type,
+
+      pickupLatitude: locationCoordinates.pickup.latitude,
+      pickupLongitude: locationCoordinates.pickup.longitude,
+
+      destinationLatitude: locationCoordinates.destination.latitude,
+      destinationLongitude: locationCoordinates.destination.longitude
+    })
+
+    const journeys = Array.isArray(result.matches)
+      ? result.matches
+      : []
+
+// Backend already includes the traveller's name
+setMatchingJourneys(journeys)
+
+    setStatus({
+      loading: false,
+      message: journeys.length
+        ? `${journeys.length} matching journey(s) found!`
+        : 'No matching journeys found.',
+      error: false
+    })
+
+  } catch (err) {
+    setMatchingJourneys([])
+
+    setStatus({
+      loading: false,
+      message: `${err.message} Make sure the backend is running.`,
+      error: true
+    })
+  }
+}
+// PUBLISH A JOURNEY
+async function handlePublishJourney(e) {
+  e.preventDefault()
+
+  if (!authUser) {
+    setShowAuth(true)
+    setStatus({
+      loading: false,
+      message: 'Please log in before publishing your journey.',
+      error: true
+    })
+    return
+  }
+
+  if (!form.pickup || !form.destination || !form.date || !form.time) {
+    setStatus({
+      loading: false,
+      message: 'Please complete all journey details.',
+      error: true
+    })
+    return
+  }
+
+  if (!locationCoordinates.pickup || !locationCoordinates.destination) {
+    setStatus({
+      loading: false,
+      message: 'Please select pickup and destination using the map.',
+      error: true
+    })
+    return
+  }
+
+  setStatus({ loading: true, message: '', error: false })
+
+  try {
+    const result = await publishJourney({
+      pickup: form.pickup,
+      destination: form.destination,
+
+      pickupLatitude: locationCoordinates.pickup.latitude,
+      pickupLongitude: locationCoordinates.pickup.longitude,
+
+      destinationLatitude: locationCoordinates.destination.latitude,
+      destinationLongitude: locationCoordinates.destination.longitude,
+
+      date: form.date,
+      time: form.time,
+
+      availableSeats: Number(publishDetails.availableSeats),
+      estimatedFare: publishDetails.estimatedFare
+        ? Number(publishDetails.estimatedFare)
+        : undefined,
+
+      vehicleType: publishDetails.vehicleType
+    })
+
+    setStatus({
+      loading: false,
+      message: result.message || 'Your journey has been published!',
+      error: false
+    })
+
+   } catch (err) {
+    setStatus({
+      loading: false,
+      message: err.message || 'Unable to publish your journey.',
+      error: true
+    })
+  }
+}
+
+// BOOK A SLOT
+async function handleBookSlot(journey) {
+  if (!authUser) {
+    setShowAuth(true)
+    setStatus({
+      loading: false,
+      message: 'Please log in before booking a slot.',
+      error: true
+    })
+    return
+  }
+
+  if (journey.user_id === authUser.id) {
+    setStatus({
+      loading: false,
+      message: 'You cannot book your own journey.',
+      error: true
+    })
+    return
+  }
+
+  if (sentBookingIds.includes(journey.id)) {
+    return
+  }
+
+  setBookingSubmittingId(journey.id)
+
+  try {
+    const { error } = await supabase
+      .from('bookings')
+      .insert({
+        journey_id: journey.id,
+        passenger_id: authUser.id,
+        seats_requested: 1
+      })
+
+    if (error) {
+      if (error.code === '23505') {
+        setSentBookingIds(prev => [...prev, journey.id])
+        await loadPassengerRequests()
+
+        setStatus({
+          loading: false,
+          message: 'You have already requested this journey.',
+          error: false
+        })
+        return
+      }
+
+      throw error
+    }
+
+    setSentBookingIds(prev => [...prev, journey.id])
+
+    setStatus({
+      loading: false,
+      message: 'Booking request sent! Waiting for publisher approval.',
+      error: false
+    })
+
+  } catch (err) {
+    console.error('Booking error:', err)
+
+    setStatus({
+      loading: false,
+      message: err.message || 'Unable to send booking request.',
+      error: true
+    })
+  } finally {
+    setBookingSubmittingId(null)
+  }
+}
+// LOAD PUBLISHER BOOKING REQUESTS
+async function loadBookingRequests() {
+  if (!authUser) return
+
+  setBookingLoading(true)
+
+  try {
+    const { data, error } = await supabase.rpc(
+      'get_publisher_booking_requests'
+    )
+
+    if (error) throw error
+
+    setBookingRequests(data || [])
+
+  } catch (err) {
+    console.error('Booking requests error:', err)
+  } finally {
+    setBookingLoading(false)
+  }
+}
+// LOAD PASSENGER BOOKING REQUESTS
+async function loadPassengerRequests() {
+  if (!authUser) return
+
+  setPassengerBookingLoading(true)
+
+  try {
+    const { data, error } = await supabase.rpc(
+      'get_passenger_booking_requests'
+    )
+
+    if (error) throw error
+
+    setPassengerRequests(data || [])
+    const { data: ratings, error: ratingsError } = await supabase
+  .from('ride_ratings')
+  .select('booking_id, rating, review')
+  .eq('reviewer_id', authUser.id)
+
+if (ratingsError) throw ratingsError
+
+setSavedRatings(ratings || [])
+
+  } catch (err) {
+    console.error('Passenger booking requests error:', err)
+  } finally {
+    setPassengerBookingLoading(false)
+  }
+}
+async function handleSubmitRating(ride) {
+  const selectedRating = rideRatings[ride.booking_id]?.rating
+  const reviewText = rideRatings[ride.booking_id]?.review || ''
+
+  if (!selectedRating || selectedRating < 1 || selectedRating > 5) {
+    alert('Please select a rating from 1 to 5 stars.')
+    return
+  }
+
+  if (!ride.publisher_id) {
+    alert('Publisher information is unavailable.')
+    return
+  }
+
+  setRatingSubmittingId(ride.booking_id)
+
+  try {
+    const { data, error } = await supabase
+      .from('ride_ratings')
+      .insert({
+        booking_id: ride.booking_id,
+        journey_id: ride.journey_id,
+        reviewer_id: authUser.id,
+        reviewee_id: ride.publisher_id,
+        rating: Number(selectedRating),
+        review: reviewText.trim() || null
+      })
+      .select()
+      .single()
+
+    if (error) throw error
+
+    setSavedRatings(prev => [...prev, data])
+
+    alert('Thank you! Your ride rating has been submitted.')
+
+  } catch (error) {
+    console.error('Rating submission error:', error)
+    alert(error.message || 'Unable to submit your rating.')
+  } finally {
+    setRatingSubmittingId(null)
+  }
+}
+
+// AUTOMATICALLY LOAD BOOKING REQUESTS
+useEffect(() => {
+  if (authUser) {
+    loadBookingRequests()
+    loadPassengerRequests()
+  } else {
+    setBookingRequests([])
+    setPassengerRequests([])
+  }
+}, [authUser])
+// ACCEPT OR DECLINE A BOOKING
+async function handleBookingResponse(bookingId, decision) {
+  try {
+    const { error } = await supabase.rpc('respond_to_booking', {
+      p_booking_id: bookingId,
+      p_decision: decision
+    })
+
+    if (error) throw error
+
+    setStatus({
+      loading: false,
+      message: decision === 'accepted'
+        ? 'Booking accepted successfully!'
+        : 'Booking request declined.',
+      error: false
+    })
+
+    await loadBookingRequests()
+
+  } catch (err) {
+    setStatus({
+      loading: false,
+      message: err.message || 'Unable to update booking.',
+      error: true
+    })
+  }
+}
+
+  const nav = (
+    
+    <>
+      <a href="#home" onClick={() => setMobileOpen(false)}>Home</a>
+      <a href="#how" onClick={() => setMobileOpen(false)}>How it works</a>
+      <a href="#find" onClick={() => setMobileOpen(false)}>Find a ride</a>
+      <a href="#about" onClick={() => setMobileOpen(false)}>About</a>
+    </>
+  )
+
+  return (
+    <div>
+
+      {/* HEADER */}
+      <header className="header">
+        <div className="nav-wrap">
+
+          <a className="brand" href="#home" aria-label="RouteMatee home">
+            <span className="brand-mark">
+              <Route size={22} />
+            </span>
+            <span>
+              Route<span className="brand-light">Matee</span>
+              <small>TRAVEL TOGETHER</small>
+            </span>
+          </a>
+
+          <nav className="desktop-nav">
+            {nav}
+          </nav>
+
+          {/* LOGIN AND SIGNUP BUTTONS */}
+          <div className="nav-actions">
+
+           {authUser ? (
+  <>
+    <span className="welcome-user">
+      Hello, {authUser.user_metadata?.full_name || authUser.email?.split('@')[0]} 👋
+    </span>
+
+ <button
+  className="profile-avatar"
+  onClick={() => setShowProfileMenu(!showProfileMenu)}
+  title="My Profile"
+>
+  {(
+    authUser.user_metadata?.avatar_url ||
+    authUser.user_metadata?.picture
+  ) ? (
+    <img
+      src={
+        authUser.user_metadata?.avatar_url ||
+        authUser.user_metadata?.picture
+      }
+      alt="Profile"
+    />
+  ) : (
+    (authUser.user_metadata?.full_name ||
+      authUser.email ||
+      'U').charAt(0).toUpperCase()
+  )}
+</button>
+{showProfileMenu && (
+  <div className="profile-dropdown">
+
+    <h3>
+      {authUser.user_metadata?.full_name || 'RouteMatee User'}
+    </h3>
+
+    <p>{authUser.email}</p>
+
+    <hr />
+
+    <button
+  type="button"
+  className="btn"
+  onClick={() => {
+    setShowProfileMenu(false)
+    setShowManageAccount(true)
+  }}
+>
+  Manage Account
+</button>
+    <button
+      type="button"
+      className="logout-option"
+      onClick={async () => {
+        await supabase.auth.signOut()
+        setShowProfileMenu(false)
+      }}
+    >
+      Log out
+    </button>
+
+  </div>
+)}
+  </>
+) : (
+  <>
+    <button
+      className="login"
+      onClick={() => setShowAuth(true)}
+    >
+      Log in
+    </button>
+
+    <button
+      className="btn btn-small"
+      onClick={() => setShowAuth(true)}
+    >
+      Sign up <ArrowUpRight size={15} />
+    </button>
+  </>
+)}
+
+          </div>
+
+          <button
+            className="menu-btn"
+            aria-label="Toggle menu"
+            onClick={() => setMobileOpen(!mobileOpen)}
+          >
+            {mobileOpen ? <X /> : <Menu />}
+          </button>
+
+        </div>
+
+        {mobileOpen && (
+          <nav className="mobile-nav">
+            {nav}
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowAuth(true)
+                setMobileOpen(false)
+              }}
+            >
+              {authUser ? 'Logged in' : 'Log in / Sign up'}
+            </button>
+          </nav>
+        )}
+
+      </header>
+
+      {/* MAIN CONTENT */}
+      <main>
+
+        {/* HERO SECTION */}
+        <section className="hero section" id="home">
+
+          <div className="hero-copy">
+
+            <div className="eyebrow">
+              <span className="pulse"></span>
+              A smarter way to share your journey
+            </div>
+
+            <h1>
+              Your destination,<br />
+              <em>someone else’s too.</em>
+            </h1>
+
+            <p className="hero-sub">
+              Find people travelling your way, share a cab and split the cost.
+              Travel smarter, together.
+            </p>
+
+            <div className="hero-buttons">
+              <a className="btn" href="#find">
+                Find travel partners <ArrowRight size={17} />
+              </a>
+
+              <a className="text-link" href="#how">
+                See how it works <ArrowUpRight size={16} />
+              </a>
+            </div>
+
+            <div className="hero-note">
+              <ShieldCheck size={17} />
+              Connect first. Decide together. Travel on your terms.
+            </div>
+
+          </div>
+
+          <div className="hero-art" aria-label="Illustration of two routes meeting on a map">
+
+            <div className="art-top">
+              <span>
+                <span className="live-dot"></span>
+                YOUR ROUTE, CONNECTED
+              </span>
+              <span className="art-menu">•••</span>
+            </div>
+
+            <div className="map-art">
+              {locationCoordinates.pickup && locationCoordinates.destination ? (
+  <RoutePreviewMap
+    pickup={locationCoordinates.pickup}
+    destination={locationCoordinates.destination}
+  />
+) : (
+  <>
+    <div className="map-grid"></div>
+
+              <svg viewBox="0 0 520 340" role="img" aria-label="Illustrative route map with two paths meeting">
+
+                <path d="M-10 270 C100 245 90 120 200 150 S330 260 530 55" fill="none" stroke="#dce6dd" strokeWidth="25" strokeLinecap="round" />
+
+                <path d="M-10 270 C100 245 90 120 200 150 S330 260 530 55" fill="none" stroke="#fff" strokeWidth="2" strokeDasharray="7 10" />
+
+                <path d="M55 300 C145 245 155 205 250 185 S370 145 450 5" fill="none" stroke="#b7e36a" strokeWidth="5" strokeLinecap="round" strokeDasharray="2 10" />
+
+                <path d="M55 300 C145 245 155 205 250 185 S370 145 450 5" fill="none" stroke="#123d2a" strokeWidth="3" strokeLinecap="round" />
+
+                <circle cx="55" cy="300" r="10" fill="#123d2a" stroke="#fff" strokeWidth="4" />
+
+                <circle cx="450" cy="5" r="10" fill="#b7e36a" stroke="#123d2a" strokeWidth="4" />
+
+                <circle cx="250" cy="185" r="18" fill="#fff" stroke="#b7e36a" strokeWidth="5" />
+
+                <path d="M244 185h12m-6-6v12" stroke="#123d2a" strokeWidth="2" />
+
+              </svg>
+
+              <div className="map-label label-start">
+                <span className="pin-dot"></span>
+                <b>Pickup point</b>
+                <small>Your starting place</small>
+              </div>
+
+              <div className="map-label label-end">
+                <span className="pin-dot lime"></span>
+                <b>Shared direction</b>
+                <small>Routes come together</small>
+              </div>
+
+             <div className="map-chip">
+  <CarFront size={16} />
+  One journey. Shared costs.
+</div>
+
+  </>
+)}
+</div>
+
+            <div className="art-bottom">
+              <span>
+                <b>RouteMatee</b>
+                <small>Illustrative route preview</small>
+              </span>
+
+              <span className="mini-route">
+                <i></i><i></i><i></i>
+              </span>
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* SEARCH SECTION */}
+        <section className="search-section" id="find">
+
+          <div className="search-heading">
+
+            <div>
+              <div className="eyebrow">START YOUR JOURNEY</div>
+              <h2>Where are you headed?</h2>
+              <p>
+                Tell us a little about your trip. We’ll help you find people going your way.
+              </p>
+            </div>
+
+            <span className="search-badge">
+              <Leaf size={15} />
+              Share the ride, not your privacy
+            </span>
+
+          </div>
+
+          <div className="ride-selection">
+
+  <div className="journey-mode-switch">
+  <button
+    type="button"
+    className={formMode === 'search' ? 'active' : ''}
+    onClick={() => {
+      setFormMode('search')
+      setStatus({ loading: false, message: '', error: false })
+    }}
+  >
+    Find a Ride
+  </button>
+
+  <button
+    type="button"
+    className={formMode === 'publish' ? 'active' : ''}
+    onClick={() => {
+      setFormMode('publish')
+      setStatus({ loading: false, message: '', error: false })
+    }}
+  >
+    Offer a Ride
+  </button>
+</div>
+<div className="journey-type-options">
+            {journeyTypes.map(item => {
+              const Icon = item.icon
+
+              return (
+                <button
+  type="button"
+  key={item.id}
+  className={`journey-card ${type === item.id ? 'selected' : ''}`}
+  onClick={() => handleJourneyTypeSelect(item.id)}
+  aria-pressed={type === item.id}
+>
+                  <span className="journey-icon">
+                    <Icon size={21} />
+                  </span>
+
+                  <span className="journey-text">
+                    <b>{item.title}</b>
+                    <small>{item.desc}</small>
+                  </span>
+
+                  <span className="journey-tag">
+                    {item.tag}
+                  </span>
+                </button>
+              )
+                              })}
+            </div>
+
+          </div>
+
+                   <form
+            className="search-form"
+            onSubmit={formMode === 'publish' ? handlePublishJourney : submit}
+          >
+
+            <label className="field">
+              <span>FROM</span>
+              <div>
+                <MapPin size={18} />
+                <input
+  value={form.pickup}
+  onClick={() => openLocationPicker('pickup')}
+  placeholder="Choose pickup location"
+  readOnly
+  required
+/>
+              </div>
+            </label>
+
+            <span className="swap-line">
+              <ArrowRight size={18} />
+            </span>
+
+            <label className="field">
+              <span>TO</span>
+              <div>
+                <Navigation size={18} />
+                <input
+  value={form.destination}
+  onClick={() => openLocationPicker('destination')}
+  placeholder="Choose destination"
+  readOnly
+  required
+/>
+              </div>
+            </label>
+
+            <label className="field">
+              <span>DATE</span>
+              <div>
+                <CalendarDays size={18} />
+                <input
+                  type="date"
+                  value={form.date}
+                  onChange={update('date')}
+                  min={new Date().toISOString().slice(0, 10)}
+                  required
+                />
+              </div>
+            </label>
+
+            <label className="field">
+              <span>TIME</span>
+              <div>
+                <Clock3 size={18} />
+                <input
+                  type="time"
+                  value={form.time}
+                  onChange={update('time')}
+                  required
+                />
+              </div>
+            </label>
+
+            <label className="field passengers">
+              <span>{formMode === 'publish' ? 'AVAILABLE SEATS' : 'PASSENGERS'}</span>
+              <div>
+                <Users size={18} />
+
+                <select
+  value={
+    formMode === 'publish'
+      ? publishDetails.availableSeats
+      : form.passengers
+  }
+  onChange={e => {
+    if (formMode === 'publish') {
+      setPublishDetails(prev => ({
+        ...prev,
+        availableSeats: e.target.value
+      }))
+    } else {
+      update('passengers')(e)
+    }
+  }}
+>
+  <option value="1">1 seat</option>
+  <option value="2">2 seats</option>
+  <option value="3">3 seats</option>
+  <option value="4">4 seats</option>
+</select>
+
+                <ChevronDown className="select-chevron" size={15} />
+              </div>
+            </label>
+{formMode === 'publish' && (
+  <>
+    <label className="field">
+      <span>VEHICLE TYPE</span>
+      <div>
+        <CarFront size={18} />
+        <select
+          value={publishDetails.vehicleType}
+          onChange={e =>
+            setPublishDetails(prev => ({
+              ...prev,
+              vehicleType: e.target.value
+            }))
+          }
+        >
+          <option value="car">Car</option>
+          <option value="sedan">Sedan</option>
+          <option value="suv">SUV</option>
+        </select>
+      </div>
+    </label>
+
+    <label className="field">
+      <span>ESTIMATED FARE (₹)</span>
+      <div>
+        <Wallet size={18} />
+        <input
+          type="number"
+          min="1"
+          max="100000"
+          placeholder="Optional"
+          value={publishDetails.estimatedFare}
+          onChange={e =>
+            setPublishDetails(prev => ({
+              ...prev,
+              estimatedFare: e.target.value
+            }))
+          }
+        />
+      </div>
+    </label>
+  </>
+)}
+            <button
+  type="submit"
+  className="btn search-submit"
+  disabled={status.loading}
+>
+             {status.loading
+  ? 'Please wait…'
+  : formMode === 'publish'
+    ? 'Publish Journey'
+    : 'Find travel partners'}
+    
+              <ArrowRight size={17} />
+            </button>
+
+          </form>
+
+          {status.message && (
+            <div
+              className={`form-message ${status.error ? 'error' : ''}`}
+              role="status"
+            >
+              {status.error ? '!' : <CheckCircle2 size={17} />}
+              {status.message}
+            </div>
+          )}
+{/* MATCHING JOURNEYS */}
+{matchingJourneys.length > 0 && (
+  <div className="matching-journeys">
+    <h2>Matching Journeys</h2>
+    <p>Travellers going along a similar route.</p>
+
+    <div className="published-journey-results">
+      {matchingJourneys.map((journey) => (
+        <div className="published-journey-card" key={journey.id}>
+
+          <div className="journey-card-header">
+            <span className="journey-badge">Available Ride</span>
+            <span className="journey-driver">RouteMatee Traveller</span>
+          </div>
+
+          <div className="journey-route">
+            <div>
+              <small>FROM</small>
+              <h3>{journey.pickup_location}</h3>
+            </div>
+
+            <ArrowRight size={22} />
+
+            <div>
+              <small>TO</small>
+              <h3>{journey.drop_location}</h3>
+            </div>
+          </div>
+
+          <div className="journey-details">
+            <span>
+              <CalendarDays size={16} />
+              {journey.departure_date}
+            </span>
+
+            <span>
+              <Clock3 size={16} />
+              {journey.departure_time?.slice(0, 5)}
+            </span>
+
+            <span>
+              <Users size={16} />
+              {journey.available_seats} seats
+            </span>
+
+            <span>
+              <CarFront size={16} />
+              {journey.vehicle_type || 'Car'}
+            </span>
+          </div>
+
+          <div className="journey-card-footer">
+            <span>
+              {journey.estimated_fare
+                ? `Estimated fare: ₹${journey.estimated_fare}`
+                : 'Fare to be discussed'}
+            </span>
+
+            <span className="journey-distance">
+              {journey.pickup_distance_km != null
+                ? `${Number(journey.pickup_distance_km).toFixed(1)} km from pickup`
+                : ''}
+            </span>
+          </div>
+       {/* TRAVELLER PROFILE */}
+<div className="traveller-profile">
+  <h4>TRAVELLER DETAILS</h4>
+
+  <div className="traveller-info">
+    <p>
+      <strong>Name:</strong> {journey.traveller_name}
+    </p>
+  </div>
+</div>
+
+{/* BOOK SLOT BUTTON */}
+<button
+  type="button"
+  className="book-slot-btn"
+  onClick={() => handleBookSlot(journey)}
+  disabled={
+    sentBookingIds.includes(journey.id) ||
+    bookingSubmittingId === journey.id
+  }
+>
+  {bookingSubmittingId === journey.id
+    ? 'Sending...'
+    : sentBookingIds.includes(journey.id)
+      ? 'Request Sent'
+      : 'Book Slot'}
+</button>
+
+        </div>
+      ))}
+    </div>
+  </div>
+)}
+{/* PASSENGER BOOKING DASHBOARD */}
+{authUser && passengerRequests.length > 0 && (
+  <div className="matching-journeys">
+
+    <h2>My Travel Requests</h2>
+    <p>Track the rides you have requested.</p>
+
+    {/* SENT REQUESTS */}
+    <div className="booking-section">
+      <h3>🕒 Sent Requests</h3>
+
+      {passengerBookingLoading ? (
+        <p>Loading requests...</p>
+      ) : passengerRequests.filter(
+        b => b.booking_status === 'pending'
+      ).length === 0 ? (
+        <p>No pending requests.</p>
+      ) : (
+        passengerRequests
+          .filter(b => b.booking_status === 'pending')
+          .map(booking => (
+            <div className="published-journey-card" key={booking.booking_id}>
+              <h3>Waiting for approval</h3>
+              <p>From: {booking.pickup_location}</p>
+              <p>To: {booking.drop_location}</p>
+              <p>Date: {booking.departure_date}</p>
+              <p>Status: Pending</p>
+            </div>
+          ))
+      )}
+    </div>
+{/* ACCEPTED REQUESTS */}
+<div className="booking-section">
+  <h3>✅ Accepted Rides</h3>
+
+  {passengerRequests.filter(
+    b => b.booking_status === 'accepted'
+  ).length === 0 ? (
+    <p>No accepted rides yet.</p>
+  ) : (
+    passengerRequests
+      .filter(b => b.booking_status === 'accepted')
+      .map(booking => (
+        <div
+          className="published-journey-card"
+          key={booking.booking_id}
+        >
+          <h3>Booking Accepted!</h3>
+          <p>From: {booking.pickup_location}</p>
+          <p>To: {booking.drop_location}</p>
+          <p>Date: {booking.departure_date}</p>
+          <p>Status: Accepted</p>
+          <p>Publisher: {booking.publisher_name}</p>
+          <p>Phone: {booking.publisher_phone}</p>
+          <p>Email: {booking.publisher_email}</p>
+        </div>
+      ))
+  )}
+</div>
+    
+
+    {/* REJECTED REQUESTS */}
+    <div className="booking-section">
+      <h3>❌ Rejected Requests</h3>
+
+      {passengerRequests.filter(
+        b => b.booking_status === 'rejected'
+      ).length === 0 ? (
+        <p>No rejected requests.</p>
+      ) : (
+        passengerRequests
+          .filter(b => b.booking_status === 'rejected')
+          .map(booking => (
+            <div className="published-journey-card" key={booking.booking_id}>
+              <h3>Request Rejected</h3>
+              <p>From: {booking.pickup_location}</p>
+              <p>To: {booking.drop_location}</p>
+              <p>Date: {booking.departure_date}</p>
+              <p>Status: Rejected</p>
+            </div>
+          ))
+      )}
+    </div>
+
+    <button
+      type="button"
+      onClick={loadPassengerRequests}
+    >
+      Refresh My Requests
+    </button>
+
+  </div>
+)}
+{/* USER B - INCOMING BOOKING REQUESTS */}
+{authUser && bookingRequests.some(
+  b => b.booking_status === 'pending'
+) && (
+  <div className="matching-journeys">
+
+    <h2>Incoming Booking Requests</h2>
+    <p>Passengers requesting to join your rides.</p>
+
+    {bookingRequests
+      .filter(b => b.booking_status === 'pending')
+      .map(booking => (
+        <div
+          className="published-journey-card"
+          key={booking.booking_id}
+        >
+          <span className="journey-badge">PENDING</span>
+
+          <h3>{booking.passenger_name}</h3>
+
+          <p>From: {booking.pickup_location}</p>
+          <p>To: {booking.drop_location}</p>
+          <p>Date: {booking.departure_date}</p>
+          <p>Time: {booking.departure_time}</p>
+          <p>Seats: {booking.seats_requested}</p>
+
+          <div className="booking-actions">
+
+            <button
+              type="button"
+              onClick={() =>
+                handleBookingResponse(
+                  booking.booking_id,
+                  'accepted'
+                )
+              }
+            >
+              Accept
+            </button>
+
+            <button
+              type="button"
+              onClick={() =>
+                handleBookingResponse(
+                  booking.booking_id,
+                  'rejected'
+                )
+              }
+            >
+              Reject
+            </button>
+
+          </div>
+        </div>
+      ))}
+
+    </div>
+)}
+    </section>
+
+  
+        {/* HOW IT WORKS */}
+        <section className="how-section section" id="how">
+
+          <div className="section-heading">
+            <div className="eyebrow">SIMPLE BY DESIGN</div>
+            <h2>Six steps. One shared journey.</h2>
+            <p>You stay in control at every step. Nothing is booked automatically.</p>
+          </div>
+
+          <div className="steps-grid">
+
+            {steps.map(([n, t, d]) => (
+              <article className="step" key={n}>
+                <span className="step-number">{n}</span>
+                <h3>{t}</h3>
+                <p>{d}</p>
+              </article>
+            ))}
+
+          </div>
+
+        </section>
+
+        {/* FEATURES */}
+        <section className="features-section">
+
+          <div className="section section-inner">
+
+            <div className="section-heading left">
+              <div className="eyebrow">THE ROUTEMATEE DIFFERENCE</div>
+              <h2>More than sharing a cab.</h2>
+              <p>
+                Thoughtful tools to make finding a compatible travel partner simpler.
+              </p>
+            </div>
+
+            <div className="feature-grid">
+
+              {features.map(({ icon: Icon, title, desc }) => (
+                <article className="feature" key={title}>
+                  <span className="feature-icon">
+                    <Icon size={22} />
+                  </span>
+                  <h3>{title}</h3>
+                  <p>{desc}</p>
+                </article>
+              ))}
+
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* SAFETY SECTION */}
+        <section className="safety-section section" id="about">
+
+          <div className="safety-card">
+
+            <div className="safety-copy">
+              <div className="eyebrow light">TRUST COMES FIRST</div>
+
+              <h2>Good journeys start with feeling safe.</h2>
+
+              <p>
+                We’re building RouteMatee around informed choices,
+                clear communication and mutual consent.
+              </p>
+
+              <a className="btn btn-lime" href="#safety">
+                Explore safety principles <ArrowRight size={17} />
+              </a>
+            </div>
+
+            <div className="safety-list" id="safety">
+
+              <div>
+                <ShieldCheck />
+                <span>
+                  <b>Mobile and email verification</b>
+                  <small>Confirm control of contact details.</small>
+                </span>
+              </div>
+
+              <div>
+                <Users />
+                <span>
+                  <b>Ratings and reporting</b>
+                  <small>Tools to share feedback and flag concerns.</small>
+                </span>
+              </div>
+
+              <div>
+                <MessageCircle />
+                <span>
+                  <b>Mutual consent</b>
+                  <small>Connect only when both sides agree.</small>
+                </span>
+              </div>
+
+              <div>
+                <CheckCircle2 />
+                <span>
+                  <b>Emergency guidance</b>
+                  <small>Clear access to local emergency resources.</small>
+                </span>
+              </div>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        {/* CALL TO ACTION */}
+        <section className="cta-section section" id="signup">
+
+          <div>
+            <div className="eyebrow">YOUR NEXT JOURNEY STARTS HERE</div>
+            <h2>Same route. Better together.</h2>
+            <p>
+              Create your RouteMatee account and make your next journey a shared one.
+            </p>
+          </div>
+
+          <button
+            className="book-slot-btn"
+            onClick={() => setShowAuth(true)}
+          >
+            Get started <ArrowUpRight size={17} />
+          </button>
+
+                </section>
+
+      </main>
+
+      {/* FOOTER */}
+      <footer className="footer">
+
+        <div className="footer-main">
+
+          <a className="brand brand-footer" href="#home">
+            <span className="brand-mark">
+              <Route size={22} />
+            </span>
+
+            <span>
+              Route<span className="brand-light">Matee</span>
+              <small>SAME ROUTE. SAME RIDE. HALF THE FARE.</small>
+            </span>
+          </a>
+
+          <p>
+            An independent passenger-matching platform.
+            You connect with fellow travellers and arrange transport independently.
+          </p>
+
+          <div className="footer-links">
+
+            <div>
+              <b>Explore</b>
+              <a href="#home">Home</a>
+              <a href="#how">How it works</a>
+              <a href="#find">Find a ride</a>
+            </div>
+
+            <div>
+              <b>RouteMatee</b>
+              <a href="#about">About us</a>
+              <a href="mailto:hello@routematee.in">Contact</a>
+              <a href="#safety">Safety guidelines</a>
+            </div>
+
+            <div>
+              <b>Information</b>
+              <a href="#privacy">Privacy policy</a>
+              <a href="#terms">Terms & conditions</a>
+              <a href="#faqs">FAQs</a>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div className="footer-bottom">
+          <span>
+            © {new Date().getFullYear()} RouteMatee. All rights reserved.
+          </span>
+
+          <span>
+            Made for journeys across India <span className="india-dot">●</span>
+          </span>
+        </div>
+
+      </footer>
+
+      {/* LOGIN AND SIGNUP POPUP */}
+      {showAuth && (
+        <Auth onClose={() => setShowAuth(false)} />
+      )}
+      {showProfileCompletion && (
+  <div className="auth-overlay">
+    <div className="auth-box">
+
+      <h2>Complete Your Profile</h2>
+
+      <p>Please provide your details to continue using RouteMatee.</p>
+
+      <form onSubmit={handleProfileCompletion}>
+
+        <input
+          type="text"
+          placeholder="Full Name"
+          value={profileName}
+          onChange={(e) => setProfileName(e.target.value)}
+          required
+        />
+
+        <input
+          type="tel"
+          placeholder="Mobile Number"
+          value={profilePhone}
+          onChange={(e) => setProfilePhone(e.target.value)}
+          required
+        />
+
+        <input
+          type="email"
+          value={authUser?.email || ''}
+          disabled
+        />
+
+        <button
+          type="submit"
+          className="auth-submit"
+          disabled={profileSaving}
+        >
+          {profileSaving ? 'Saving...' : 'Save Profile'}
+        </button>
+
+      </form>
+
+    </div>
+  </div>
+)}
+      {/* LOCATION SELECTION POPUP */}
+      {showManageAccount && (
+  <div className="location-modal-overlay">
+    <div className="location-modal manage-account-modal">
+
+      <button
+        type="button"
+        className="location-modal-close"
+        onClick={() => setShowManageAccount(false)}
+      >
+        ✕
+      </button>
+
+      <h2>Manage Account</h2>
+      <button
+  type="button"
+  className="book-slot-btn"
+  onClick={() => setShowPreviousRides(!showPreviousRides)}
+>
+  {showPreviousRides ? 'Hide Previous Rides' : 'Previous Rides'}
+</button>
+{showPreviousRides && (
+  <div className="previous-rides-section">
+
+    <h3>My Previous Rides</h3>
+
+    {passengerBookingLoading ? (
+      <p>Loading your previous rides...</p>
+    ) : passengerRequests.filter(
+      ride =>
+        ride.booking_status === 'accepted' &&
+        ride.journey_status === 'completed'
+    ).length === 0 ? (
+      <p>You haven't completed any rides yet.</p>
+    ) : (
+      passengerRequests
+        .filter(
+          ride =>
+            ride.booking_status === 'accepted' &&
+            ride.journey_status === 'completed'
+        )
+        .map(ride => (
+          <div
+            className="published-journey-card"
+            key={ride.booking_id}
+          >
+            <h3>✓ Completed Ride</h3>
+
+            <p><strong>From:</strong> {ride.pickup_location}</p>
+            <p><strong>To:</strong> {ride.drop_location}</p>
+            <p><strong>Date:</strong> {ride.departure_date}</p>
+            <p><strong>Time:</strong> {ride.departure_time}</p>
+            <p><strong>Publisher:</strong> {ride.publisher_name}</p>
+            <div className="ride-rating-section">
+  <h4>Rate Your Ride</h4>
+
+  {savedRatings.find(r => r.booking_id === ride.booking_id) ? (
+    <div>
+      <p>
+        Your rating:{' '}
+        {'★'.repeat(
+          savedRatings.find(r => r.booking_id === ride.booking_id).rating
+        )}
+      </p>
+
+      {savedRatings.find(r => r.booking_id === ride.booking_id).review && (
+        <p>
+          Your review:{' '}
+          {savedRatings.find(r => r.booking_id === ride.booking_id).review}
+        </p>
+      )}
+    </div>
+  ) : (
+    <>
+      <div className="ride-rating-stars">
+        {[1, 2, 3, 4, 5].map(star => (
+          <button
+            type="button"
+            key={star}
+            className={
+              star <= (rideRatings[ride.booking_id]?.rating || 0)
+                ? 'selected'
+                : ''
+            }
+            onClick={() =>
+              setRideRatings(prev => ({
+                ...prev,
+                [ride.booking_id]: {
+                  ...(prev[ride.booking_id] || {}),
+                  rating: star
+                }
+              }))
+            }
+          >
+            ★
+          </button>
+        ))}
+      </div>
+
+      <textarea
+        placeholder="Share your experience (optional)"
+        value={rideRatings[ride.booking_id]?.review || ''}
+        onChange={e =>
+          setRideRatings(prev => ({
+            ...prev,
+            [ride.booking_id]: {
+              ...(prev[ride.booking_id] || {}),
+              review: e.target.value
+            }
+          }))
+        }
+      />
+
+      <button
+        type="button"
+        className="book-slot-btn"
+        onClick={() => handleSubmitRating(ride)}
+        disabled={ratingSubmittingId === ride.booking_id}
+      >
+        {ratingSubmittingId === ride.booking_id
+          ? 'Submitting...'
+          : 'Submit Rating'}
+      </button>
+    </>
+  )}
+</div>
+            <p><strong>Seats:</strong> {ride.seats_requested}</p>
+          </div>
+        ))
+    )}
+
+  </div>
+)}
+      <p>Manage your RouteMatee account and connected Google accounts.</p>
+
+      <div className="account-info">
+        <h3>Profile Information</h3>
+
+        <p>
+          <strong>Name:</strong>{' '}
+          {authUser.user_metadata?.full_name || 'RouteMatee User'}
+        </p>
+
+        <p>
+          <strong>Registered Gmail:</strong>{' '}
+          {authUser.email}
+        </p>
+      </div>
+
+      <div className="account-info">
+        <h3>Connected Google Accounts</h3>
+
+        <p>
+          Connected Gmail accounts: {
+            authUser.identities?.filter(
+              identity => identity.provider === 'google'
+            ).length || 0
+          }
+        </p>
+
+        {authUser.identities
+          ?.filter(identity => identity.provider === 'google')
+          .map(identity => (
+            <p key={identity.id}>
+              {identity.identity_data?.email || authUser.email}
+            </p>
+          ))}
+
+        <button
+          type="button"
+          className="book-slot-btn"
+          onClick={async () => {
+            const { error } = await supabase.auth.linkIdentity({
+              provider: 'google'
+            })
+
+            if (error) {
+              alert(error.message)
+            }
+          }}
+        >
+          + Add another Google account
+        </button>
+      </div>
+
+      <button
+        type="button"
+        className="book-slot-btn"
+        onClick={() => setShowManageAccount(false)}
+      >
+        Close
+      </button>
+
+    </div>
+  </div>
+)}
+{showLocationPicker && (
+  <div className="location-modal-overlay">
+
+    <div className="location-modal">
+
+      <button
+        type="button"
+        className="location-modal-close"
+        onClick={() => setShowLocationPicker(false)}
+      >
+        ✕
+      </button>
+
+      <LocationPicker
+        key={locationType}
+        title={
+          locationType === 'pickup'
+            ? 'Choose Pickup Location'
+            : 'Choose Destination'
+        }
+        onSelect={handleLocationSelect}
+      />
+
+      <button
+        type="button"
+        className="btn location-confirm"
+        onClick={() => setShowLocationPicker(false)}
+      >
+        Confirm Location
+      </button>
+
+    </div>
+
+  </div>
+)}
+
+    </div>
+  )
+}
+
+
