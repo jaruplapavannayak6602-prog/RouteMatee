@@ -1,7 +1,6 @@
-?variant="standard" id="62841" title="Updated api.js"}
 import { supabase } from './supabase'
 
-// Use Render backend in production and localhost during local development
+// Production uses Render; local development uses localhost
 const API_URL = (
   import.meta.env.VITE_API_URL ||
   (import.meta.env.PROD
@@ -13,7 +12,9 @@ const API_URL = (
 export async function searchJourneys(payload) {
   const response = await fetch(`${API_URL}/journeys/search`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json'
+    },
     body: JSON.stringify(payload)
   })
 
