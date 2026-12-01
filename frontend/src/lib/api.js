@@ -1,6 +1,13 @@
+?variant="standard" id="62841" title="Updated api.js"}
 import { supabase } from './supabase'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api'
+// Use Render backend in production and localhost during local development
+const API_URL = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD
+    ? 'https://routematee-backend.onrender.com/api'
+    : 'http://localhost:5000/api')
+).replace(/\/$/, '')
 
 // SEARCH AVAILABLE JOURNEYS
 export async function searchJourneys(payload) {
