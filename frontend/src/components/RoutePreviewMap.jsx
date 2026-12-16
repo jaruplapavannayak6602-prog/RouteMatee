@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import {
   MapContainer,
   TileLayer,
@@ -20,6 +20,13 @@ const customIcon = new L.Icon({
   iconAnchor: [12, 41]
 })
 
+const mapTypes = {
+  standard: {
+    url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: '&copy; OpenStreetMap contributors'
+  }
+}
+
 function FitRoute({ positions }) {
   const map = useMap()
 
@@ -34,13 +41,65 @@ function FitRoute({ positions }) {
   return null
 }
 
+function getInstruction(step) {
+  const type = step.maneuver?.type || 'continue'
+  const modifier = step.maneuver?.modifier
+  const road = step.name || 'the road'
+
+  if (type === 'depart') return `Start towards ${road}`
+  if (type === 'arrive') return 'Arrive at your destination'
+  if (type === 'roundabout') return `Enter the roundabout towards ${road}`
+  if (type === 'merge') return `Merge onto ${road}`
+  if (type === 'fork') return `Keep ${modifier || 'ahead'} at the fork onto ${road}`
+  if (type === 'on ramp') return `Take the ramp towards ${road}`
+  if (type === 'off ramp') return `Take the exit towards ${road}`
+  if (type === 'end of road') return `At the end of the road, turn ${modifier || 'ahead'}`
+  if (type === 'new name') return `Continue onto ${road}`
+  if (type === 'continue') return `Continue on ${road}`
+
+  if (type === 'turn' || type === 'roundabout turn') {
+    return `Turn ${modifier || 'ahead'} onto ${road}`
+  }
+
+  if (type === 'uturn') return `Make a U-turn onto ${road}`
+
+  return `Continue on ${road}`
+}
+
+function formatDistance(meters) {
+  if (meters < 1000) {
+    return `${Math.round(meters)} m`
+  }
+
+  return `${(meters / 1000).toFixed(1)} km`
+}
+
+function formatDuration(seconds) {
+  const minutes = Math.round(seconds / 60)
+
+  if (minutes < 60) {
+    return `${minutes} min`
+  }
+
+  const hours = Math.floor(minutes / 60)
+  const remaining = minutes % 60
+
+  return `${hours} hr ${remaining} min`
+}
+
 export default function RoutePreviewMap({
   pickup,
   destination
 }) {
   const [route, setRoute] = useState([])
+  const [directions, setDirections] = useState([])
+  const [routeSummary, setRouteSummary] = useState(null)
+
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
+  const [showDirections, setShowDirections] = useState(false)
+
+  const [mapType, setMapType] = useState('standard')
 
   useEffect(() => {
     if (!pickup || !destination) return
@@ -51,13 +110,15 @@ export default function RoutePreviewMap({
       setLoading(true)
       setError(false)
       setRoute([])
+      setDirections([])
+      setRouteSummary(null)
 
       try {
         const url =
           `https://router.project-osrm.org/route/v1/driving/` +
           `${pickup.longitude},${pickup.latitude};` +
           `${destination.longitude},${destination.latitude}` +
-          `?overview=full&geometries=geojson`
+          `?overview=full&geometries=geojson&steps=true`
 
         const response = await fetch(url)
 
@@ -71,12 +132,29 @@ export default function RoutePreviewMap({
           throw new Error('No road route found')
         }
 
-        const coordinates = data.routes[0].geometry.coordinates
+        const selectedRoute = data.routes[0]
+
+        const coordinates = selectedRoute.geometry.coordinates
+
+        const steps = selectedRoute.legs.flatMap(leg =>
+          leg.steps.map(step => ({
+            instruction: getInstruction(step),
+            distance: step.distance,
+            duration: step.duration
+          }))
+        )
 
         if (!cancelled) {
           setRoute(
             coordinates.map(([lng, lat]) => [lat, lng])
           )
+
+          setDirections(steps)
+
+          setRouteSummary({
+            distance: selectedRoute.distance,
+            duration: selectedRoute.duration
+          })
         }
 
       } catch (err) {
@@ -105,8 +183,7 @@ export default function RoutePreviewMap({
 
   return (
     <div className="route-preview-container">
-
-      {loading && (
+{loading && (
         <div className="route-map-message">
           Finding the best road route...
         </div>
@@ -125,8 +202,10 @@ export default function RoutePreviewMap({
         className="route-preview-map"
       >
         <TileLayer
-          attribution='&copy; OpenStreetMap contributors'
-          url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+          key={mapType}
+          attribution={mapTypes[mapType].attribution}
+          url={mapTypes[mapType].url}
+          maxZoom={19}
         />
 
         <Marker
@@ -162,9 +241,62 @@ export default function RoutePreviewMap({
             <FitRoute positions={route} />
           </>
         )}
-
       </MapContainer>
+
+      {routeSummary && (
+        <div className="route-directions">
+
+          <button
+            type="button"
+            className="directions-toggle"
+            onClick={() => setShowDirections(!showDirections)}
+          >
+            <span>â†—</span>
+            {showDirections ? 'Hide Directions' : 'Show Directions'}
+            <span className="directions-arrow">
+              {showDirections ? 'âˆ’' : '+'}
+            </span>
+          </button>
+
+          <div className="route-summary">
+            <div>
+              <small>Total distance</small>
+              <strong>{formatDistance(routeSummary.distance)}</strong>
+            </div>
+
+            <div>
+              <small>Estimated travel time</small>
+              <strong>{formatDuration(routeSummary.duration)}</strong>
+            </div>
+          </div>
+
+          {showDirections && (
+            <div className="directions-list">
+
+              <h4>Driving Directions</h4>
+
+              {directions.map((step, index) => (
+                <div className="direction-step" key={index}>
+                  <span className="direction-number">
+                    {index + 1}
+                  </span>
+
+                  <div className="direction-content">
+                    <strong>{step.instruction}</strong>
+                    <small>{formatDistance(step.distance)}</small>
+                  </div>
+                </div>
+              ))}
+
+            </div>
+          )}
+
+        </div>
+      )}
 
     </div>
   )
 }
+
+
+
