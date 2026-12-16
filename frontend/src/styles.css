@@ -2097,7 +2097,7 @@ body {
 }
 
 
-/* iOS-inspired Liquid Glass — Journey Type Buttons ONLY */
+/* iOS-inspired Liquid Glass ï¿½ Journey Type Buttons ONLY */
 
 .journey-type-options .journey-card {
   position: relative !important;
@@ -2167,7 +2167,7 @@ body {
   color: #4d7841 !important;
 }
 
-/* Selected button — tinted emerald glass */
+/* Selected button ï¿½ tinted emerald glass */
 
 .journey-type-options .journey-card.selected {
   background: linear-gradient(
@@ -2251,7 +2251,7 @@ body {
 }
 
 
-/* RouteMatee Header Logo — Premium iOS Liquid Glass */
+/* RouteMatee Header Logo ï¿½ Premium iOS Liquid Glass */
 
 .header .brand {
   position: relative !important;
@@ -2349,7 +2349,7 @@ body {
 }
 
 
-/* RouteMatee Logo — Dark Emerald Green */
+/* RouteMatee Logo ï¿½ Dark Emerald Green */
 
 .header .brand > span:last-child {
   color: #123D2A !important;
@@ -2399,7 +2399,7 @@ body {
 
 
 /* =========================================
-   ROUTEMATEE — LIQUID GLASS MAP SECTION
+   ROUTEMATEE ï¿½ LIQUID GLASS MAP SECTION
    ========================================= */
 
 /* Main YOUR ROUTE, CONNECTED glass card */
@@ -2560,7 +2560,7 @@ body {
 
 
 /* ==========================================
-   ROUTEMATEE — WHITE LIQUID GLASS EXPERIENCE
+   ROUTEMATEE ï¿½ WHITE LIQUID GLASS EXPERIENCE
    HERO + SIMPLE BY DESIGN
 ========================================== */
 
@@ -2837,3 +2837,46 @@ body {
   border-top: none !important;
 }
 
+
+/* RESTORE ORIGINAL HERO HEADING LAYOUT */
+
+@media (min-width: 701px) {
+  .hero {
+    padding-top: 86px !important;
+    padding-bottom: 100px !important;
+  }
+
+  .hero-copy {
+    padding: 0 !important;
+  }
+
+  .hero h1 {
+    font-size: clamp(43px, 4.6vw, 60px) !important;
+    line-height: 1.08 !important;
+    letter-spacing: -3px !important;
+  }
+}
+/* FIX HERO HEADING LINE WRAPPING */
+@media (min-width: 1001px) {
+  .hero-title-first {
+    white-space: nowrap;
+  }
+
+  .hero h1 {
+    font-size: clamp(43px, 4.2vw, 56px) !important;
+  }
+}
+/* ROUTEMATEE HERO - EXACTLY TWO LINES */
+@media (min-width: 701px) {
+  .hero-title-two-lines {
+    width: 100% !important;
+    font-size: clamp(36px, 3.8vw, 52px) !important;
+    line-height: 1.15 !important;
+    letter-spacing: -2px !important;
+    white-space: nowrap !important;
+  }
+
+  .hero-title-two-lines em {
+    white-space: nowrap !important;
+  }
+}

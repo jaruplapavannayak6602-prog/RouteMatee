@@ -839,10 +839,11 @@ async function handleBookingResponse(bookingId, decision) {
               A smarter way to share your journey
             </div>
 
-            <h1>
-              Your destination,<br />
-              <em>someone else’s too.</em>
-            </h1>
+         <h1 className="hero-title-two-lines">
+  Your destination,
+  <br />
+  <em>someone else’s too.</em>
+</h1>
 
             <p className="hero-sub">
               Find people travelling your way, share a cab and split the cost.
