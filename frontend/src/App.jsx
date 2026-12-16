@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import {
   ArrowRight, ArrowUpRight, MapPin, CalendarDays, Clock3, Users,
   ShieldCheck, Route, MessageCircle, Wallet, Menu, X, Leaf, CarFront,
@@ -44,6 +44,30 @@ const [bookingRequests, setBookingRequests] = useState([])
 // PASSENGER BOOKING REQUESTS
 const [passengerRequests, setPassengerRequests] = useState([])
 const [showPreviousRides, setShowPreviousRides] = useState(false)
+const [showMyProfile, setShowMyProfile] = useState(false)
+const [currentTime, setCurrentTime] = useState(Date.now())
+
+// Update the clock every minute for automatic ride archiving
+useEffect(() => {
+  const timer = setInterval(() => {
+    setCurrentTime(Date.now())
+  }, 60000)
+
+  return () => clearInterval(timer)
+}, [])
+
+// Archive accepted rides 24 hours after scheduled departure
+const isArchivedRide = (ride) => {
+  if (!ride.departure_date || !ride.departure_time) return false
+
+  const departureTime = new Date(
+    `${ride.departure_date}T${ride.departure_time}`
+  ).getTime()
+
+  if (!Number.isFinite(departureTime)) return false
+
+  return currentTime >= departureTime + 24 * 60 * 60 * 1000
+}
 // RIDE RATING STATE
 const [rideRatings, setRideRatings] = useState({})
 const [ratingSubmittingId, setRatingSubmittingId] = useState(null)
@@ -718,7 +742,7 @@ async function handleBookingResponse(bookingId, decision) {
            {authUser ? (
   <>
     <span className="welcome-user">
-      Hello, {authUser.user_metadata?.full_name || authUser.email?.split('@')[0]} 👋
+      Hello, {authUser.user_metadata?.full_name || authUser.email?.split('@')[0]} ðŸ‘‹
     </span>
 
  <button
@@ -755,15 +779,38 @@ async function handleBookingResponse(bookingId, decision) {
     <hr />
 
     <button
-  type="button"
-  className="btn"
-  onClick={() => {
-    setShowProfileMenu(false)
-    setShowManageAccount(true)
-  }}
->
-  Manage Account
-</button>
+      type="button"
+      className="btn"
+      onClick={() => {
+        setShowProfileMenu(false)
+        setShowMyProfile(true)
+      }}
+    >
+      My Profile
+    </button>
+
+    <button
+      type="button"
+      className="btn"
+      onClick={() => {
+        setShowProfileMenu(false)
+        setShowManageAccount(true)
+      }}
+    >
+      Manage Account
+    </button>
+
+    <button
+      type="button"
+      className="btn"
+      onClick={() => {
+        setShowProfileMenu(false)
+        setShowPreviousRides(true)
+      }}
+    >
+      Previous Rides
+    </button>
+
     <button
       type="button"
       className="logout-option"
@@ -772,9 +819,8 @@ async function handleBookingResponse(bookingId, decision) {
         setShowProfileMenu(false)
       }}
     >
-      Log out
+      Logout
     </button>
-
   </div>
 )}
   </>
@@ -842,7 +888,7 @@ async function handleBookingResponse(bookingId, decision) {
          <h1 className="hero-title-two-lines">
   Your destination,
   <br />
-  <em>someone else’s too.</em>
+  <em>someone elseâ€™s too.</em>
 </h1>
 
             <p className="hero-sub">
@@ -874,7 +920,7 @@ async function handleBookingResponse(bookingId, decision) {
                 <span className="live-dot"></span>
                 YOUR ROUTE, CONNECTED
               </span>
-              <span className="art-menu">•••</span>
+              <span className="art-menu">â€¢â€¢â€¢</span>
             </div>
 
             <div className="map-art">
@@ -952,7 +998,7 @@ async function handleBookingResponse(bookingId, decision) {
               <div className="eyebrow">START YOUR JOURNEY</div>
               <h2>Where are you headed?</h2>
               <p>
-                Tell us a little about your trip. We’ll help you find people going your way.
+                Tell us a little about your trip. Weâ€™ll help you find people going your way.
               </p>
             </div>
 
@@ -1137,7 +1183,7 @@ async function handleBookingResponse(bookingId, decision) {
     </label>
 
     <label className="field">
-      <span>ESTIMATED FARE (₹)</span>
+      <span>ESTIMATED FARE (â‚¹)</span>
       <div>
         <Wallet size={18} />
         <input
@@ -1163,7 +1209,7 @@ async function handleBookingResponse(bookingId, decision) {
   disabled={status.loading}
 >
              {status.loading
-  ? 'Please wait…'
+  ? 'Please waitâ€¦'
   : formMode === 'publish'
     ? 'Publish Journey'
     : 'Find travel partners'}
@@ -1236,7 +1282,7 @@ async function handleBookingResponse(bookingId, decision) {
           <div className="journey-card-footer">
             <span>
               {journey.estimated_fare
-                ? `Estimated fare: ₹${journey.estimated_fare}`
+                ? `Estimated fare: â‚¹${journey.estimated_fare}`
                 : 'Fare to be discussed'}
             </span>
 
@@ -1298,7 +1344,7 @@ async function handleBookingResponse(bookingId, decision) {
 
     {/* SENT REQUESTS */}
     <div className="booking-section">
-      <h3>🕒 Sent Requests</h3>
+      <h3>ðŸ•’ Sent Requests</h3>
 
       {passengerBookingLoading ? (
         <p>Loading requests...</p>
@@ -1320,26 +1366,29 @@ async function handleBookingResponse(bookingId, decision) {
           ))
       )}
     </div>
-{/* ACCEPTED REQUESTS */}
+{/* RECENTLY ACCEPTED REQUESTS */}
 <div className="booking-section">
-  <h3>✅ Accepted Rides</h3>
+  <h3>Recently Accepted</h3>
 
   {passengerRequests.filter(
-    b => b.booking_status === 'accepted'
+    b => b.booking_status === 'accepted' && !isArchivedRide(b)
   ).length === 0 ? (
-    <p>No accepted rides yet.</p>
+    <p>No recently accepted rides.</p>
   ) : (
     passengerRequests
-      .filter(b => b.booking_status === 'accepted')
+      .filter(
+        b => b.booking_status === 'accepted' && !isArchivedRide(b)
+      )
       .map(booking => (
         <div
           className="published-journey-card"
           key={booking.booking_id}
         >
-          <h3>Booking Accepted!</h3>
+          <h3>Request Accepted</h3>
           <p>From: {booking.pickup_location}</p>
           <p>To: {booking.drop_location}</p>
           <p>Date: {booking.departure_date}</p>
+          <p>Time: {booking.departure_time}</p>
           <p>Status: Accepted</p>
           <p>Publisher: {booking.publisher_name}</p>
           <p>Phone: {booking.publisher_phone}</p>
@@ -1347,12 +1396,9 @@ async function handleBookingResponse(bookingId, decision) {
         </div>
       ))
   )}
-</div>
-    
-
-    {/* REJECTED REQUESTS */}
+</div>{/* REJECTED REQUESTS */}
     <div className="booking-section">
-      <h3>❌ Rejected Requests</h3>
+      <h3>âŒ Rejected Requests</h3>
 
       {passengerRequests.filter(
         b => b.booking_status === 'rejected'
@@ -1508,7 +1554,7 @@ async function handleBookingResponse(bookingId, decision) {
               <h2>Good journeys start with feeling safe.</h2>
 
               <p>
-                We’re building RouteMatee around informed choices,
+                Weâ€™re building RouteMatee around informed choices,
                 clear communication and mutual consent.
               </p>
 
@@ -1629,11 +1675,11 @@ async function handleBookingResponse(bookingId, decision) {
 
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} RouteMatee. All rights reserved.
+            Â© {new Date().getFullYear()} RouteMatee. All rights reserved.
           </span>
 
           <span>
-            Made for journeys across India <span className="india-dot">●</span>
+            Made for journeys across India <span className="india-dot">â—</span>
           </span>
         </div>
 
@@ -1698,130 +1744,12 @@ async function handleBookingResponse(bookingId, decision) {
         className="location-modal-close"
         onClick={() => setShowManageAccount(false)}
       >
-        ✕
+        âœ•
       </button>
 
       <h2>Manage Account</h2>
-      <button
-  type="button"
-  className="book-slot-btn"
-  onClick={() => setShowPreviousRides(!showPreviousRides)}
->
-  {showPreviousRides ? 'Hide Previous Rides' : 'Previous Rides'}
-</button>
-{showPreviousRides && (
-  <div className="previous-rides-section">
 
-    <h3>My Previous Rides</h3>
-
-    {passengerBookingLoading ? (
-      <p>Loading your previous rides...</p>
-    ) : passengerRequests.filter(
-      ride =>
-        ride.booking_status === 'accepted' &&
-        ride.journey_status === 'completed'
-    ).length === 0 ? (
-      <p>You haven't completed any rides yet.</p>
-    ) : (
-      passengerRequests
-        .filter(
-          ride =>
-            ride.booking_status === 'accepted' &&
-            ride.journey_status === 'completed'
-        )
-        .map(ride => (
-          <div
-            className="published-journey-card"
-            key={ride.booking_id}
-          >
-            <h3>✓ Completed Ride</h3>
-
-            <p><strong>From:</strong> {ride.pickup_location}</p>
-            <p><strong>To:</strong> {ride.drop_location}</p>
-            <p><strong>Date:</strong> {ride.departure_date}</p>
-            <p><strong>Time:</strong> {ride.departure_time}</p>
-            <p><strong>Publisher:</strong> {ride.publisher_name}</p>
-            <div className="ride-rating-section">
-  <h4>Rate Your Ride</h4>
-
-  {savedRatings.find(r => r.booking_id === ride.booking_id) ? (
-    <div>
-      <p>
-        Your rating:{' '}
-        {'★'.repeat(
-          savedRatings.find(r => r.booking_id === ride.booking_id).rating
-        )}
-      </p>
-
-      {savedRatings.find(r => r.booking_id === ride.booking_id).review && (
-        <p>
-          Your review:{' '}
-          {savedRatings.find(r => r.booking_id === ride.booking_id).review}
-        </p>
-      )}
-    </div>
-  ) : (
-    <>
-      <div className="ride-rating-stars">
-        {[1, 2, 3, 4, 5].map(star => (
-          <button
-            type="button"
-            key={star}
-            className={
-              star <= (rideRatings[ride.booking_id]?.rating || 0)
-                ? 'selected'
-                : ''
-            }
-            onClick={() =>
-              setRideRatings(prev => ({
-                ...prev,
-                [ride.booking_id]: {
-                  ...(prev[ride.booking_id] || {}),
-                  rating: star
-                }
-              }))
-            }
-          >
-            ★
-          </button>
-        ))}
-      </div>
-
-      <textarea
-        placeholder="Share your experience (optional)"
-        value={rideRatings[ride.booking_id]?.review || ''}
-        onChange={e =>
-          setRideRatings(prev => ({
-            ...prev,
-            [ride.booking_id]: {
-              ...(prev[ride.booking_id] || {}),
-              review: e.target.value
-            }
-          }))
-        }
-      />
-
-      <button
-        type="button"
-        className="book-slot-btn"
-        onClick={() => handleSubmitRating(ride)}
-        disabled={ratingSubmittingId === ride.booking_id}
-      >
-        {ratingSubmittingId === ride.booking_id
-          ? 'Submitting...'
-          : 'Submit Rating'}
-      </button>
-    </>
-  )}
-</div>
-            <p><strong>Seats:</strong> {ride.seats_requested}</p>
-          </div>
-        ))
-    )}
-
-  </div>
-)}
-      <p>Manage your RouteMatee account and connected Google accounts.</p>
+<p>Manage your RouteMatee account and connected Google accounts.</p>
 
       <div className="account-info">
         <h3>Profile Information</h3>
@@ -1884,6 +1812,187 @@ async function handleBookingResponse(bookingId, decision) {
     </div>
   </div>
 )}
+{showPreviousRides && (
+  <div className="location-modal-overlay">
+    <div className="location-modal manage-account-modal">
+
+      <button
+        type="button"
+        className="location-modal-close"
+        onClick={() => setShowPreviousRides(false)}
+      >
+        ?
+      </button>
+
+      <h2>Previous Rides</h2>
+
+      {showPreviousRides && (
+  <div className="previous-rides-section">
+
+    <h3>My Previous Rides</h3>
+
+    {passengerBookingLoading ? (
+      <p>Loading your previous rides...</p>
+    ) : passengerRequests.filter(
+      ride =>
+        ride.booking_status === 'accepted' &&
+        isArchivedRide(ride)
+    ).length === 0 ? (
+      <p>You haven't completed any rides yet.</p>
+    ) : (
+      passengerRequests
+        .filter(
+          ride =>
+            ride.booking_status === 'accepted' &&
+            isArchivedRide(ride)
+        )
+        .map(ride => (
+          <div
+            className="published-journey-card"
+            key={ride.booking_id}
+          >
+            <h3>âœ“ Completed Ride</h3>
+
+            <p><strong>From:</strong> {ride.pickup_location}</p>
+            <p><strong>To:</strong> {ride.drop_location}</p>
+            <p><strong>Date:</strong> {ride.departure_date}</p>
+            <p><strong>Time:</strong> {ride.departure_time}</p>
+            <p><strong>Publisher:</strong> {ride.publisher_name}</p>
+            <div className="ride-rating-section">
+  <h4>Rate Your Ride</h4>
+
+  {savedRatings.find(r => r.booking_id === ride.booking_id) ? (
+    <div>
+      <p>
+        Your rating:{' '}
+        {'â˜…'.repeat(
+          savedRatings.find(r => r.booking_id === ride.booking_id).rating
+        )}
+      </p>
+
+      {savedRatings.find(r => r.booking_id === ride.booking_id).review && (
+        <p>
+          Your review:{' '}
+          {savedRatings.find(r => r.booking_id === ride.booking_id).review}
+        </p>
+      )}
+    </div>
+  ) : (
+    <>
+      <div className="ride-rating-stars">
+        {[1, 2, 3, 4, 5].map(star => (
+          <button
+            type="button"
+            key={star}
+            className={
+              star <= (rideRatings[ride.booking_id]?.rating || 0)
+                ? 'selected'
+                : ''
+            }
+            onClick={() =>
+              setRideRatings(prev => ({
+                ...prev,
+                [ride.booking_id]: {
+                  ...(prev[ride.booking_id] || {}),
+                  rating: star
+                }
+              }))
+            }
+          >
+            â˜…
+          </button>
+        ))}
+      </div>
+
+      <textarea
+        placeholder="Share your experience (optional)"
+        value={rideRatings[ride.booking_id]?.review || ''}
+        onChange={e =>
+          setRideRatings(prev => ({
+            ...prev,
+            [ride.booking_id]: {
+              ...(prev[ride.booking_id] || {}),
+              review: e.target.value
+            }
+          }))
+        }
+      />
+
+      <button
+        type="button"
+        className="book-slot-btn"
+        onClick={() => handleSubmitRating(ride)}
+        disabled={ratingSubmittingId === ride.booking_id}
+      >
+        {ratingSubmittingId === ride.booking_id
+          ? 'Submitting...'
+          : 'Submit Rating'}
+      </button>
+    </>
+  )}
+</div>
+            <p><strong>Seats:</strong> {ride.seats_requested}</p>
+          </div>
+        ))
+    )}
+
+  </div>
+)}
+
+      <button
+        type="button"
+        className="book-slot-btn"
+        onClick={() => setShowPreviousRides(false)}
+      >
+        Close
+      </button>
+
+    </div>
+  </div>
+)}
+{showMyProfile && (
+  <div className="location-modal-overlay">
+    <div className="location-modal manage-account-modal">
+
+      <button
+        type="button"
+        className="location-modal-close"
+        onClick={() => setShowMyProfile(false)}
+      >
+        ?
+      </button>
+
+      <h2>My Profile</h2>
+
+      <div className="account-info">
+        <h3>Profile Information</h3>
+
+        <p>
+          <strong>Name:</strong>{' '}
+          {authUser.user_metadata?.full_name || 'RouteMatee User'}
+        </p>
+
+        <p>
+          <strong>Email:</strong>{' '}
+          {authUser.email}
+        </p>
+
+        <p>
+          <strong>Account:</strong> Google / RouteMatee
+        </p>
+      </div>
+
+      <button
+        type="button"
+        className="book-slot-btn"
+        onClick={() => setShowMyProfile(false)}
+      >
+        Close
+      </button>
+
+    </div>
+  </div>
+)}
 {showLocationPicker && (
   <div className="location-modal-overlay">
 
@@ -1894,7 +2003,7 @@ async function handleBookingResponse(bookingId, decision) {
         className="location-modal-close"
         onClick={() => setShowLocationPicker(false)}
       >
-        ✕
+        âœ•
       </button>
 
       <LocationPicker
