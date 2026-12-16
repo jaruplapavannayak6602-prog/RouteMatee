@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import {
   ArrowRight, ArrowUpRight, MapPin, CalendarDays, Clock3, Users,
   ShieldCheck, Route, MessageCircle, Wallet, Menu, X, Leaf, CarFront,
@@ -742,7 +742,7 @@ async function handleBookingResponse(bookingId, decision) {
            {authUser ? (
   <>
     <span className="welcome-user">
-      Hello, {authUser.user_metadata?.full_name || authUser.email?.split('@')[0]} ðŸ‘‹
+      Hello, {authUser.user_metadata?.full_name || authUser.email?.split('@')[0]} 👋
     </span>
 
  <button
@@ -888,7 +888,7 @@ async function handleBookingResponse(bookingId, decision) {
          <h1 className="hero-title-two-lines">
   Your destination,
   <br />
-  <em>someone elseâ€™s too.</em>
+  <em>someone else’s too.</em>
 </h1>
 
             <p className="hero-sub">
@@ -920,7 +920,7 @@ async function handleBookingResponse(bookingId, decision) {
                 <span className="live-dot"></span>
                 YOUR ROUTE, CONNECTED
               </span>
-              <span className="art-menu">â€¢â€¢â€¢</span>
+              <span className="art-menu">•••</span>
             </div>
 
             <div className="map-art">
@@ -998,7 +998,7 @@ async function handleBookingResponse(bookingId, decision) {
               <div className="eyebrow">START YOUR JOURNEY</div>
               <h2>Where are you headed?</h2>
               <p>
-                Tell us a little about your trip. Weâ€™ll help you find people going your way.
+                Tell us a little about your trip. We’ll help you find people going your way.
               </p>
             </div>
 
@@ -1183,7 +1183,7 @@ async function handleBookingResponse(bookingId, decision) {
     </label>
 
     <label className="field">
-      <span>ESTIMATED FARE (â‚¹)</span>
+      <span>ESTIMATED FARE (₹)</span>
       <div>
         <Wallet size={18} />
         <input
@@ -1209,7 +1209,7 @@ async function handleBookingResponse(bookingId, decision) {
   disabled={status.loading}
 >
              {status.loading
-  ? 'Please waitâ€¦'
+  ? 'Please wait…'
   : formMode === 'publish'
     ? 'Publish Journey'
     : 'Find travel partners'}
@@ -1282,7 +1282,7 @@ async function handleBookingResponse(bookingId, decision) {
           <div className="journey-card-footer">
             <span>
               {journey.estimated_fare
-                ? `Estimated fare: â‚¹${journey.estimated_fare}`
+                ? `Estimated fare: ₹${journey.estimated_fare}`
                 : 'Fare to be discussed'}
             </span>
 
@@ -1344,7 +1344,7 @@ async function handleBookingResponse(bookingId, decision) {
 
     {/* SENT REQUESTS */}
     <div className="booking-section">
-      <h3>ðŸ•’ Sent Requests</h3>
+      <h3>🕒 Sent Requests</h3>
 
       {passengerBookingLoading ? (
         <p>Loading requests...</p>
@@ -1398,7 +1398,7 @@ async function handleBookingResponse(bookingId, decision) {
   )}
 </div>{/* REJECTED REQUESTS */}
     <div className="booking-section">
-      <h3>âŒ Rejected Requests</h3>
+      <h3>❌ Rejected Requests</h3>
 
       {passengerRequests.filter(
         b => b.booking_status === 'rejected'
@@ -1554,7 +1554,7 @@ async function handleBookingResponse(bookingId, decision) {
               <h2>Good journeys start with feeling safe.</h2>
 
               <p>
-                Weâ€™re building RouteMatee around informed choices,
+                We’re building RouteMatee around informed choices,
                 clear communication and mutual consent.
               </p>
 
@@ -1675,11 +1675,11 @@ async function handleBookingResponse(bookingId, decision) {
 
         <div className="footer-bottom">
           <span>
-            Â© {new Date().getFullYear()} RouteMatee. All rights reserved.
+            © {new Date().getFullYear()} RouteMatee. All rights reserved.
           </span>
 
           <span>
-            Made for journeys across India <span className="india-dot">â—</span>
+            Made for journeys across India <span className="india-dot">&bull;</span>
           </span>
         </div>
 
@@ -1744,7 +1744,7 @@ async function handleBookingResponse(bookingId, decision) {
         className="location-modal-close"
         onClick={() => setShowManageAccount(false)}
       >
-        âœ•
+        ✕
       </button>
 
       <h2>Manage Account</h2>
@@ -1851,7 +1851,7 @@ async function handleBookingResponse(bookingId, decision) {
             className="published-journey-card"
             key={ride.booking_id}
           >
-            <h3>âœ“ Completed Ride</h3>
+            <h3>Completed Ride</h3>
 
             <p><strong>From:</strong> {ride.pickup_location}</p>
             <p><strong>To:</strong> {ride.drop_location}</p>
@@ -1865,7 +1865,7 @@ async function handleBookingResponse(bookingId, decision) {
     <div>
       <p>
         Your rating:{' '}
-        {'â˜…'.repeat(
+        {'★'.repeat(
           savedRatings.find(r => r.booking_id === ride.booking_id).rating
         )}
       </p>
@@ -1899,7 +1899,7 @@ async function handleBookingResponse(bookingId, decision) {
               }))
             }
           >
-            â˜…
+            ★
           </button>
         ))}
       </div>
@@ -2003,7 +2003,7 @@ async function handleBookingResponse(bookingId, decision) {
         className="location-modal-close"
         onClick={() => setShowLocationPicker(false)}
       >
-        âœ•
+        ✕
       </button>
 
       <LocationPicker
