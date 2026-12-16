@@ -853,4 +853,248 @@
     animation: none !important;
     transition: none !important;
   }
+}/* ==========================================
+   ROUTEMATEE PREMIUM JOURNEY FORM REDESIGN
+========================================== */
+
+.search-section {
+  background: linear-gradient(180deg, #f3f7f1 0%, #f8faf7 100%);
+}
+
+.search-heading {
+  margin-bottom: 32px;
+}
+
+.search-heading h2 {
+  font-size: clamp(28px, 3vw, 38px);
+  letter-spacing: -1.5px;
+}
+
+.ride-selection {
+  gap: 22px;
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #e5ede3;
+  border-radius: 22px;
+  box-shadow: 0 15px 45px rgba(18, 61, 42, 0.07);
+}
+
+/* FIND / OFFER BUTTONS */
+
+.journey-mode-switch {
+  padding: 6px;
+  background: #f1f5ef;
+  border-radius: 14px;
+  gap: 8px;
+}
+
+.journey-mode-switch button {
+  min-height: 56px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #647568;
+  transition: all .25s ease;
+}
+
+.journey-mode-switch button:hover {
+  background: #e7eee3;
+  transform: translateY(-1px);
+}
+
+.journey-mode-switch button.active {
+  background: #123D2A;
+  color: #ffffff;
+  border-color: #123D2A;
+  box-shadow: 0 5px 14px rgba(18, 61, 42, .18);
+}
+
+/* JOURNEY TYPE CARDS */
+
+.journey-type-options {
+  gap: 14px;
+}
+
+.journey-type-options .journey-card {
+  min-height: 88px;
+  padding: 17px;
+  border-radius: 15px;
+  border: 1px solid #e7ede5;
+  transition: all .25s ease;
+}
+
+.journey-type-options .journey-card:hover {
+  transform: translateY(-3px);
+  border-color: #a8c77d;
+  box-shadow: 0 9px 22px rgba(18, 61, 42, .07);
+}
+
+.journey-type-options .journey-card.selected {
+  background: #f5f9ef;
+  border: 1.5px solid #789f49;
+  box-shadow: 0 0 0 3px rgba(183, 227, 106, .20);
+}
+
+.journey-icon {
+  height: 46px;
+  width: 46px;
+  border-radius: 13px;
+  background: #edf4e7;
+  color: #315d36;
+}
+
+.journey-text b {
+  font-size: 13px;
+}
+
+.journey-text small {
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.journey-tag {
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .4px;
+}
+
+/* FORM FIELDS */
+
+.search-form {
+  margin-top: 0;
+  padding: 23px;
+  gap: 17px;
+  border: 1px solid #e5ede3;
+  border-radius: 17px;
+  background: #fbfcfa;
+}
+
+.field > span {
+  font-size: 9px;
+  color: #526b59;
+  letter-spacing: 1.1px;
+}
+
+.field > div {
+  height: 53px;
+  border: 1px solid #e1e9df;
+  border-radius: 11px;
+  background: #ffffff;
+  padding: 0 13px;
+  gap: 11px;
+  transition: all .2s ease;
+}
+
+.field > div:focus-within {
+  border-color: #86aa5a;
+  box-shadow: 0 0 0 3px rgba(183, 227, 106, .19);
+}
+
+.field > div svg {
+  flex-shrink: 0;
+  color: #64834f;
+}
+
+.field input,
+.field select {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.field input::placeholder {
+  color: #9ba99d;
+}
+
+.swap-line {
+  color: #71964d;
+}
+
+/* SEARCH / PUBLISH BUTTON */
+
+.search-submit {
+  min-height: 53px;
+  border-radius: 11px;
+  padding: 0 22px;
+  background: #123D2A;
+  font-size: 13px;
+  box-shadow: 0 6px 15px rgba(18, 61, 42, .15);
+  transition: all .25s ease;
+}
+
+.search-submit:hover {
+  background: #20583d;
+  box-shadow: 0 10px 22px rgba(18, 61, 42, .20);
+  transform: translateY(-2px);
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .ride-selection {
+    padding: 15px;
+    border-radius: 17px;
+  }
+
+  .journey-mode-switch button {
+    min-height: 52px;
+    font-size: 12px;
+    padding: 10px 5px;
+  }
+
+  .journey-type-options {
+    grid-template-columns: 1fr;
+  }
+
+  .search-form {
+    padding: 15px;
+    gap: 15px;
+  }
+
+  .field > div {
+    height: 49px;
+  }
+}
+
+@media (max-width: 420px) {
+  .search-heading h2 {
+    font-size: 26px;
+  }
+
+  .journey-type-options .journey-card {
+    min-height: 76px;
+  }
+}
+/* RouteMatee - Premium Ride Mode Buttons */
+
+.ride-selection .journey-mode-switch {
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 12px !important;
+  padding: 7px !important;
+  background: #edf2eb !important;
+  border: 1px solid #dce6d8 !important;
+  border-radius: 18px !important;
+}
+
+.ride-selection .journey-mode-switch button {
+  min-height: 62px !important;
+  border: 1px solid #e3eae0 !important;
+  border-radius: 13px !important;
+  background: #ffffff !important;
+  color: #294b37 !important;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  transition: all 0.25s ease !important;
+}
+
+.ride-selection .journey-mode-switch button.active {
+  background: #123D2A !important;
+  color: #ffffff !important;
+  border-color: #123D2A !important;
+  box-shadow: 0 5px 15px #123d2a30 !important;
+}
+
+.ride-selection .journey-mode-switch button:hover {
+  transform: translateY(-2px);
 }
