@@ -38,6 +38,7 @@ const [matchingJourneys, setMatchingJourneys] = useState([])
 // BOOKING BUTTON STATUS
 const [sentBookingIds, setSentBookingIds] = useState([])
 const [bookingSubmittingId, setBookingSubmittingId] = useState(null)
+const [bookingMessages, setBookingMessages] = useState({})
 // PUBLISHER BOOKING REQUESTS
 const [bookingRequests, setBookingRequests] = useState([])
 // PASSENGER BOOKING REQUESTS
@@ -511,11 +512,13 @@ async function handleBookSlot(journey) {
         setSentBookingIds(prev => [...prev, journey.id])
         await loadPassengerRequests()
 
-        setStatus({
-          loading: false,
-          message: 'You have already requested this journey.',
-          error: false
-        })
+       setBookingMessages(prev => ({
+  ...prev,
+  [journey.id]: {
+    message: 'You have already requested this journey.',
+    error: false
+  }
+}))
         return
       }
 
@@ -524,20 +527,23 @@ async function handleBookSlot(journey) {
 
     setSentBookingIds(prev => [...prev, journey.id])
 
-    setStatus({
-      loading: false,
-      message: 'Booking request sent! Waiting for publisher approval.',
-      error: false
-    })
+    setBookingMessages(prev => ({
+  ...prev,
+  [journey.id]: {
+    message: 'Booking request sent! Waiting for publisher approval.',
+    error: false
+  }
+}))
 
   } catch (err) {
     console.error('Booking error:', err)
-
-    setStatus({
-      loading: false,
-      message: err.message || 'Unable to send booking request.',
-      error: true
-    })
+setBookingMessages(prev => ({
+  ...prev,
+  [journey.id]: {
+    message: err.message || 'Unable to send booking request.',
+    error: true
+  }
+}))
   } finally {
     setBookingSubmittingId(null)
   }
@@ -1266,6 +1272,16 @@ async function handleBookingResponse(bookingId, decision) {
       ? 'Request Sent'
       : 'Book Slot'}
 </button>
+{bookingMessages[journey.id] && (
+  <div
+    className={`form-message ${
+      bookingMessages[journey.id].error ? 'error' : ''
+    }`}
+    role="status"
+  >
+    {bookingMessages[journey.id].message}
+  </div>
+)}
 
         </div>
       ))}
