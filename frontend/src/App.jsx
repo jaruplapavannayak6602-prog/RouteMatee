@@ -1859,78 +1859,108 @@ async function handleBookingResponse(bookingId, decision) {
             <p><strong>Time:</strong> {ride.departure_time}</p>
             <p><strong>Publisher:</strong> {ride.publisher_name}</p>
             <div className="ride-rating-section">
-  <h4>Rate Your Ride</h4>
+              <h4>Rate Your Ride</h4>
 
-  {savedRatings.find(r => r.booking_id === ride.booking_id) ? (
-    <div>
-      <p>
-        Your rating:{' '}
-        {'★'.repeat(
-          savedRatings.find(r => r.booking_id === ride.booking_id).rating
-        )}
-      </p>
+              {savedRatings.find(r => r.booking_id === ride.booking_id) ? (
+                <div className="rating-submitted">
+                  <p className="rating-thank-you">Thanks for sharing your experience!</p>
 
-      {savedRatings.find(r => r.booking_id === ride.booking_id).review && (
-        <p>
-          Your review:{' '}
-          {savedRatings.find(r => r.booking_id === ride.booking_id).review}
-        </p>
-      )}
-    </div>
-  ) : (
-    <>
-      <div className="ride-rating-stars">
-        {[1, 2, 3, 4, 5].map(star => (
-          <button
-            type="button"
-            key={star}
-            className={
-              star <= (rideRatings[ride.booking_id]?.rating || 0)
-                ? 'selected'
-                : ''
-            }
-            onClick={() =>
-              setRideRatings(prev => ({
-                ...prev,
-                [ride.booking_id]: {
-                  ...(prev[ride.booking_id] || {}),
-                  rating: star
-                }
-              }))
-            }
-          >
-            ★
-          </button>
-        ))}
-      </div>
+                  <div className="ride-rating-stars submitted-stars">
+                    {[1, 2, 3, 4, 5].map(star => (
+                      <span
+                        key={star}
+                        className={
+                          star <= savedRatings.find(r => r.booking_id === ride.booking_id).rating
+                            ? 'selected'
+                            : ''
+                        }
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.47L12 17.32l-5.8 3.05 1.11-6.47-4.7-4.58 6.49-.94L12 2.5z" />
+                        </svg>
+                      </span>
+                    ))}
+                  </div>
 
-      <textarea
-        placeholder="Share your experience (optional)"
-        value={rideRatings[ride.booking_id]?.review || ''}
-        onChange={e =>
-          setRideRatings(prev => ({
-            ...prev,
-            [ride.booking_id]: {
-              ...(prev[ride.booking_id] || {}),
-              review: e.target.value
-            }
-          }))
-        }
-      />
+                  {savedRatings.find(r => r.booking_id === ride.booking_id).review && (
+                    <p className="rating-saved-review">
+                      Your review: {savedRatings.find(r => r.booking_id === ride.booking_id).review}
+                    </p>
+                  )}
+                </div>
+              ) : (
+                <>
+                  <p className="rating-prompt">How was your travel experience?</p>
 
-      <button
-        type="button"
-        className="book-slot-btn"
-        onClick={() => handleSubmitRating(ride)}
-        disabled={ratingSubmittingId === ride.booking_id}
-      >
-        {ratingSubmittingId === ride.booking_id
-          ? 'Submitting...'
-          : 'Submit Rating'}
-      </button>
-    </>
-  )}
-</div>
+                  <div className="ride-rating-stars">
+                    {[1, 2, 3, 4, 5].map(star => (
+                      <button
+                        type="button"
+                        key={star}
+                        aria-label={`Rate ${star} out of 5 stars`}
+                        aria-pressed={
+                          star <= (rideRatings[ride.booking_id]?.rating || 0)
+                        }
+                        className={
+                          star <= (rideRatings[ride.booking_id]?.rating || 0)
+                            ? 'selected'
+                            : ''
+                        }
+                        onClick={() =>
+                          setRideRatings(prev => ({
+                            ...prev,
+                            [ride.booking_id]: {
+                              ...(prev[ride.booking_id] || {}),
+                              rating: star
+                            }
+                          }))
+                        }
+                      >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M12 2.5l2.9 5.88 6.49.94-4.7 4.58 1.11 6.47L12 17.32l-5.8 3.05 1.11-6.47-4.7-4.58 6.49-.94L12 2.5z" />
+                        </svg>
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="rating-feedback">
+                    {(
+                      ['Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][
+                        (rideRatings[ride.booking_id]?.rating || 0) - 1
+                      ]
+                    ) || 'Tap a star to rate'}
+                  </div>
+
+                  <textarea
+                    placeholder="Tell us about your journey (optional)"
+                    value={rideRatings[ride.booking_id]?.review || ''}
+                    onChange={e =>
+                      setRideRatings(prev => ({
+                        ...prev,
+                        [ride.booking_id]: {
+                          ...(prev[ride.booking_id] || {}),
+                          review: e.target.value
+                        }
+                      }))
+                    }
+                  />
+
+                  <button
+                    type="button"
+                    className="book-slot-btn"
+                    onClick={() => handleSubmitRating(ride)}
+                    disabled={
+                      ratingSubmittingId === ride.booking_id ||
+                      !rideRatings[ride.booking_id]?.rating
+                    }
+                  >
+                    {ratingSubmittingId === ride.booking_id
+                      ? 'Submitting...'
+                      : 'Submit Rating'}
+                  </button>
+                </>
+              )}
+            </div>
             <p><strong>Seats:</strong> {ride.seats_requested}</p>
           </div>
         ))

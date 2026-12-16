@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 :root{font-family:'DM Sans',sans-serif;color:#183528;background:#fff;font-synthesis:none;text-rendering:optimizeLegibility;--green:#123D2A;--lime:#B7E36A;--muted:#66756b;--pale:#F5F7F5}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0}a{color:inherit;text-decoration:none}button,input,select{font:inherit}.section{max-width:1180px;margin:auto;padding:88px 28px}.header{height:82px;border-bottom:1px solid #edf0ed;background:#fff;position:sticky;top:0;z-index:10}.nav-wrap{height:100%;max-width:1240px;padding:0 28px;margin:auto;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px;font:800 21px Manrope,sans-serif;letter-spacing:-1px;color:var(--green);line-height:1}.brand-mark{height:40px;width:40px;border-radius:13px;background:var(--green);color:var(--lime);display:grid;place-items:center}.brand-light{font-weight:500}.brand small{display:block;font:700 8px 'DM Sans';letter-spacing:1.5px;color:#819086;margin-top:5px}.desktop-nav{display:flex;gap:34px;margin-left:60px}.desktop-nav a,.login{font-size:13px;color:#506158;font-weight:600}.desktop-nav a:hover,.login:hover{color:var(--green)}.nav-actions{display:flex;align-items:center;gap:24px}.btn{background:var(--green);color:#fff;border:0;border-radius:10px;padding:15px 20px;display:inline-flex;align-items:center;justify-content:center;gap:12px;font-weight:700;font-size:13px;cursor:pointer;transition:.2s}.btn:hover{background:#20583d;transform:translateY(-1px)}.btn-small{padding:11px 16px}.menu-btn,.mobile-nav{display:none}.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:65px;padding-top:86px;padding-bottom:100px}.eyebrow{font-size:10px;font-weight:800;letter-spacing:1.8px;color:#66844e;display:flex;align-items:center;gap:9px}.pulse,.live-dot{height:7px;width:7px;background:#91c94e;border-radius:50%;box-shadow:0 0 0 4px #eff7e7}.hero h1{font:800 clamp(42px,5vw,65px)/1.1 Manrope,sans-serif;letter-spacing:-3.5px;color:var(--green);margin:23px 0}.hero h1 em{font-style:normal;color:#7da64d}.hero-sub{font-size:16px;line-height:1.8;color:#69776e;max-width:490px}.hero-buttons{display:flex;align-items:center;gap:26px;margin-top:30px}.text-link{font-size:13px;font-weight:700;display:flex;gap:7px;align-items:center}.hero-note{display:flex;align-items:center;gap:9px;margin-top:38px;color:#758178;font-size:11px}.hero-note svg{color:#7ea74d}.hero-art{background:#f4f7f2;border:1px solid #e9eee7;border-radius:24px;padding:18px;box-shadow:0 24px 65px #163e2912;transform:rotate(1deg)}.art-top,.art-bottom{display:flex;align-items:center;justify-content:space-between;color:#718076;font-size:9px;font-weight:800;letter-spacing:1px}.art-top>span:first-child{display:flex;align-items:center;gap:9px}.art-menu{letter-spacing:3px}.map-art{height:340px;background:#eaf0e8;border-radius:17px;margin:15px 0;position:relative;overflow:hidden}.map-grid{position:absolute;inset:0;background-image:linear-gradient(35deg,transparent 47%,#d7e1d5 48%,#d7e1d5 49%,transparent 50%),linear-gradient(120deg,transparent 47%,#d7e1d5 48%,#d7e1d5 49%,transparent 50%);background-size:75px 75px;opacity:.7}.map-art svg{position:absolute;width:100%;height:100%;inset:0}.map-label{position:absolute;background:white;border-radius:9px;padding:9px 12px 9px 25px;box-shadow:0 5px 18px #1c3c2415;font-size:10px}.map-label b,.map-label small{display:block}.map-label small{font-size:8px;color:#829087;margin-top:3px}.pin-dot{position:absolute;left:10px;top:13px;width:7px;height:7px;border-radius:50%;background:#123d2a}.pin-dot.lime{background:#a6d65b}.label-start{left:8%;bottom:12%}.label-end{right:5%;top:10%}.map-chip{position:absolute;bottom:7%;right:7%;background:#123d2a;color:#fff;border-radius:8px;padding:10px 12px;display:flex;gap:8px;align-items:center;font-size:9px}.art-bottom{letter-spacing:0}.art-bottom b{display:block;color:#234633;font-size:11px}.art-bottom small{display:block;color:#88958b;font-size:8px;font-weight:500;margin-top:4px}.mini-route{display:flex;gap:5px}.mini-route i{width:5px;height:5px;background:#a8d75e;border-radius:50%}.mini-route i:nth-child(2){background:#789a58}.search-section{background:#f5f7f5;padding:75px max(28px,calc((100% - 1124px)/2)) 85px}.search-heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}.search-heading h2,.section-heading h2,.cta-section h2{font:800 32px Manrope,sans-serif;letter-spacing:-1.2px;color:var(--green);margin:10px 0}.search-heading p,.section-heading p,.cta-section p{color:#748077;font-size:13px;margin:0}.search-badge{font-size:10px;color:#68814d;background:#edf5e5;border-radius:30px;padding:10px 13px;display:flex;align-items:center;gap:7px}
 .journey-card{background:white;border:1px solid #e7ece6;border-radius:13px;padding:17px;display:flex;align-items:center;text-align:left;gap:12px;cursor:pointer;position:relative;transition:.2s}.journey-card.selected{border:1.5px solid #7fa84d;box-shadow:0 0 0 3px #b7e36a30}.journey-icon{height:40px;width:40px;border-radius:11px;background:#f0f5eb;display:grid;place-items:center;color:#4d7841;flex-shrink:0}.journey-text b,.journey-text small{display:block}.journey-text b{font-size:12px;color:#274332}.journey-text small{font-size:9px;color:#879188;margin-top:4px}.journey-tag{margin-left:auto;font-size:8px;color:#78924f;background:#f3f7ed;border-radius:20px;padding:5px 7px;white-space:nowrap}.search-form {
@@ -671,60 +671,156 @@
   color: #123D2A;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
 }
+/* PREMIUM ROUTEMATEE RIDE RATING */
+
+/* PREMIUM ROUTEMATEE RIDE RATING */
+
 .ride-rating-section {
-  margin-top: 16px;
-  padding: 16px;
-  border-radius: 12px;
-  background: #f5f8f5;
-  border: 1px solid #dce8dc;
+  margin-top: 20px;
+  padding: 22px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, #ffffff, #f5f9f3);
+  border: 1px solid #e0e9dc;
+  box-shadow: 0 5px 18px rgba(18, 61, 42, 0.06);
 }
 
 .ride-rating-section h4 {
-  margin: 0 0 12px;
   color: #123D2A;
-  font-size: 16px;
+  font-size: 18px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.rating-prompt {
+  color: #758276;
+  font-size: 14px;
+  margin-bottom: 14px;
 }
 
 .ride-rating-stars {
   display: flex;
-  gap: 8px;
-  margin-bottom: 12px;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0 8px;
+}
+
+.ride-rating-stars button,
+.ride-rating-stars span {
+  width: 42px;
+  height: 42px;
+  padding: 5px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .ride-rating-stars button {
-  border: none;
-  background: transparent;
-  color: #c5c5c5;
-  font-size: 30px;
   cursor: pointer;
-  padding: 0;
+  color: #d7ddd5;
+  transition: transform 0.2s ease;
 }
 
-.ride-rating-stars button.selected {
-  color: #f5b400;
+.ride-rating-stars svg {
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+  filter: drop-shadow(0 2px 2px rgba(0,0,0,0.08));
+  transition: all 0.25s ease;
+}
+
+.ride-rating-stars button.selected,
+.ride-rating-stars span.selected {
+  color: #F5B942;
 }
 
 .ride-rating-stars button:hover {
-  color: #f5b400;
+  transform: scale(1.18);
+}
+
+.ride-rating-stars button:active {
+  transform: scale(0.9);
+}
+
+.rating-feedback {
+  color: #B8860B;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 22px;
+  margin: 5px 0 15px;
 }
 
 .ride-rating-section textarea {
   width: 100%;
-  min-height: 75px;
-  padding: 10px;
-  border: 1px solid #d5dfd5;
-  border-radius: 8px;
+  min-height: 95px;
+  padding: 13px;
+  border: 1px solid #dce6d9;
+  border-radius: 12px;
   resize: vertical;
   font: inherit;
+  font-size: 14px;
   box-sizing: border-box;
-  margin-bottom: 12px;
+  margin-bottom: 14px;
+  background: #fff;
+  transition: border 0.2s, box-shadow 0.2s;
 }
 
 .ride-rating-section textarea:focus {
-  outline: 2px solid #B7E36A;
-  border-color: #123D2A;
+  outline: none;
+  border-color: #B7E36A;
+  box-shadow: 0 0 0 3px rgba(183, 227, 106, 0.2);
 }
-/* =====================================
+
+.rating-submitted {
+  padding-top: 8px;
+}
+
+.rating-thank-you {
+  color: #123D2A;
+  font-weight: 600;
+}
+
+.submitted-stars {
+  gap: 5px;
+}
+
+.submitted-stars span {
+  width: 32px;
+  height: 32px;
+}
+
+.rating-saved-review {
+  color: #647267;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 12px;
+}
+
+.rating-submitted {
+  padding-top: 8px;
+}
+
+.rating-thank-you {
+  color: #123D2A;
+  font-weight: 600;
+}
+
+.submitted-stars {
+  gap: 5px;
+}
+
+.submitted-stars span {
+  width: 32px;
+  height: 32px;
+}
+
+.rating-saved-review {
+  color: #647267;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 12px;
+}/* =====================================
    ROUTEMATEE PREMIUM HEADER & HERO
 ===================================== */
 
@@ -2062,821 +2158,47 @@ body {
     inset 0 -2px 4px rgba(255,255,255,.12),
     0 9px 24px rgba(18,61,42,.18) !important;
 }
-/* Restore original colours for journey type cards */
+/* FIX: FORCE SELECTED RATING STARS TO GOLD */
 
-.journey-type-options .journey-card {
-  background: rgba(255,255,255,.43) !important;
+.ride-rating-stars button.selected {
+  color: #F5B942 !important;
+}
+
+.ride-rating-stars button.selected svg {
+  fill: #F5B942 !important;
+}
+/* RESTORE ORIGINAL JOURNEY TYPE COLOURS */
+
+.ride-selection .journey-type-options .journey-card {
+  background: #ffffff !important;
   color: #274332 !important;
-  border: 1px solid rgba(255,255,255,.92) !important;
+  border: 1px solid #e7ece6 !important;
+  box-shadow: 0 3px 10px rgba(18, 61, 42, 0.05) !important;
 }
 
-.journey-type-options .journey-card .journey-text b {
-  color: #274332 !important;
-}
-
-.journey-type-options .journey-card .journey-text small {
-  color: #879188 !important;
-}
-
-.journey-type-options .journey-card .journey-icon {
-  background: #f0f5eb !important;
-  color: #4d7841 !important;
-}
-
-.journey-type-options .journey-card .journey-tag {
-  background: #f3f7ed !important;
-  color: #78924f !important;
-}
-
-/* Original green colour for selected option */
-.journey-type-options .journey-card.selected {
+.ride-selection .journey-type-options .journey-card.selected {
   background: #f5f9ef !important;
-  color: #274332 !important;
-  border: 1.5px solid #789f49 !important;
-  box-shadow: 0 0 0 3px rgba(183,227,106,.20) !important;
+  color: #123D2A !important;
+  border: 1.5px solid #7fa84d !important;
+  box-shadow: 0 0 0 3px #b7e36a30 !important;
 }
 
-
-/* iOS-inspired Liquid Glass � Journey Type Buttons ONLY */
-
-.journey-type-options .journey-card {
-  position: relative !important;
-  overflow: hidden !important;
-  isolation: isolate !important;
-
-  background: linear-gradient(
-    135deg,
-    rgba(255,255,255,.62),
-    rgba(255,255,255,.22) 45%,
-    rgba(183,227,106,.13)
-  ) !important;
-
-  border: 1px solid rgba(255,255,255,.95) !important;
-  border-radius: 19px !important;
-
-  backdrop-filter: blur(28px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-
-  box-shadow:
-    inset 0 1.5px 1px rgba(255,255,255,.95),
-    inset 0 -1px 1px rgba(255,255,255,.25),
-    0 8px 22px rgba(35,75,48,.09),
-    0 2px 5px rgba(35,75,48,.04) !important;
-
-  transition: all .3s ease !important;
-}
-
-/* Glossy reflection across the glass */
-
-.journey-type-options .journey-card::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 0;
-
-  background: linear-gradient(
-    125deg,
-    rgba(255,255,255,.65) 0%,
-    rgba(255,255,255,.18) 28%,
-    transparent 55%,
-    rgba(183,227,106,.12) 100%
-  );
-}
-
-/* Keep text and icons above the reflection */
-
-.journey-type-options .journey-card > * {
-  position: relative;
-  z-index: 1;
-}
-
-/* Original emerald text and icon colours */
-
-.journey-type-options .journey-card .journey-text b {
-  color: #274332 !important;
-}
-
-.journey-type-options .journey-card .journey-text small {
-  color: #879188 !important;
-}
-
-.journey-type-options .journey-card .journey-icon {
-  background: rgba(240,245,235,.72) !important;
+.ride-selection .journey-type-options .journey-card .journey-icon {
+  background: #edf5e5 !important;
   color: #4d7841 !important;
 }
 
-/* Selected button � tinted emerald glass */
-
-.journey-type-options .journey-card.selected {
-  background: linear-gradient(
-    135deg,
-    rgba(183,227,106,.38),
-    rgba(255,255,255,.48) 48%,
-    rgba(127,169,91,.22)
-  ) !important;
-
-  border: 1.5px solid rgba(127,159,73,.65) !important;
-
-  box-shadow:
-    inset 0 1.5px 1px rgba(255,255,255,.98),
-    inset 0 -1px 2px rgba(183,227,106,.25),
-    0 0 0 3px rgba(183,227,106,.13),
-    0 10px 26px rgba(35,75,48,.12) !important;
+.ride-selection .journey-type-options .journey-card .journey-text b {
+  color: #274332 !important;
 }
 
-/* Glass hover animation */
-
-.journey-type-options .journey-card:hover {
-  transform: translateY(-3px) !important;
-  border-color: rgba(183,227,106,.85) !important;
-  box-shadow:
-    inset 0 1.5px 1px rgba(255,255,255,1),
-    0 13px 28px rgba(35,75,48,.13) !important;
-}
-
-
-/* Make journey selection buttons wider */
-
-.journey-type-options {
-  display: grid !important;
-  grid-template-columns: 1fr 1fr 1.2fr !important;
-  gap: 14px !important;
-  width: 100% !important;
-}
-
-.journey-type-options .journey-card {
-  width: 100% !important;
-  min-width: 0 !important;
-  padding: 18px 12px !important;
-  gap: 10px !important;
-}
-
-.journey-type-options .journey-card .journey-text {
-  min-width: 0 !important;
-  white-space: nowrap !important;
-}
-
-.journey-type-options .journey-card .journey-text b,
-.journey-type-options .journey-card .journey-text small {
-  white-space: nowrap !important;
-}
-
-/* Mobile layout */
-@media (max-width: 600px) {
-  .journey-type-options {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-
-/* Fix submit button width in Offer a Ride mode */
-
-.search-form:has(.field input[type="number"]) .search-submit {
-  min-width: 190px !important;
-  width: 190px !important;
-  flex-shrink: 0 !important;
-  white-space: nowrap !important;
-  padding: 0 20px !important;
-  justify-content: center !important;
-  gap: 10px !important;
-}
-
-@media (max-width: 700px) {
-  .search-form:has(.field input[type="number"]) .search-submit {
-    width: 100% !important;
-    min-width: 100% !important;
-  }
-}
-
-
-/* RouteMatee Header Logo � Premium iOS Liquid Glass */
-
-.header .brand {
-  position: relative !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 12px !important;
-  padding: 10px 17px 10px 10px !important;
-  border-radius: 19px !important;
-
-  background: linear-gradient(
-    135deg,
-    rgba(255,255,255,.78),
-    rgba(255,255,255,.34) 50%,
-    rgba(183,227,106,.15)
-  ) !important;
-
-  border: 1px solid rgba(255,255,255,.95) !important;
-
-  backdrop-filter: blur(28px) saturate(200%) !important;
-  -webkit-backdrop-filter: blur(28px) saturate(200%) !important;
-
-  box-shadow:
-    inset 0 1.5px 1px rgba(255,255,255,.95),
-    inset 0 -1px 1px rgba(183,227,106,.15),
-    0 7px 22px rgba(18,61,42,.09) !important;
-
-  transition: all .35s ease !important;
-}
-
-/* Glass logo icon */
-
-.header .brand .brand-mark {
-  width: 44px !important;
-  height: 44px !important;
-  border-radius: 15px !important;
-
-  background: linear-gradient(
-    145deg,
-    rgba(18,61,42,.92),
-    rgba(52,123,80,.78),
-    rgba(183,227,106,.65)
-  ) !important;
-
-  color: #ffffff !important;
-
-  border: 1px solid rgba(255,255,255,.75) !important;
-
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.65),
-    0 5px 12px rgba(18,61,42,.16) !important;
-}
-
-/* RouteMatee lettering */
-
-.header .brand > span:last-child {
-  color: #17452d !important;
-  font-weight: 800 !important;
-  letter-spacing: -1px !important;
-}
-
-/* Matee emerald highlight */
-
-.header .brand .brand-light {
-  background: linear-gradient(
-    110deg,
-    #347b50,
-    #83ad55,
-    #b7e36a
-  );
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* TRAVEL TOGETHER subtitle */
-
-.header .brand small {
-  color: #64836c !important;
-  font-size: 8px !important;
-  font-weight: 800 !important;
-  letter-spacing: 2px !important;
-  margin-top: 6px !important;
-}
-
-/* Subtle floating hover */
-
-.header .brand:hover {
-  transform: translateY(-2px) !important;
-  box-shadow:
-    inset 0 1.5px 1px rgba(255,255,255,1),
-    0 12px 28px rgba(18,61,42,.13) !important;
-}
-
-
-/* RouteMatee Logo � Dark Emerald Green */
-
-.header .brand > span:last-child {
+.location-modal-close {
+  font-family: Arial, sans-serif !important;
+  font-size: 22px !important;
+  font-weight: 500;
+  line-height: 1;
   color: #123D2A !important;
-}
-
-.header .brand .brand-light {
-  background: none !important;
-  color: #123D2A !important;
-  -webkit-text-fill-color: #123D2A !important;
-}
-
-.header .brand .brand-mark {
-  background: rgba(18, 61, 42, 0.12) !important;
-  color: #123D2A !important;
-  border: 1px solid rgba(18, 61, 42, 0.25) !important;
-  box-shadow:
-    inset 0 1px 2px rgba(255,255,255,.9),
-    0 4px 12px rgba(18,61,42,.10) !important;
-}
-
-.header .brand small {
-  color: #123D2A !important;
-}
-
-
-/* Restore Original RouteMatee Logo Colours */
-
-.header .brand > span:last-child {
-  color: var(--green) !important;
-}
-
-.header .brand .brand-light {
-  background: none !important;
-  color: var(--green) !important;
-  -webkit-text-fill-color: var(--green) !important;
-}
-
-.header .brand .brand-mark {
-  background: var(--green) !important;
-  color: var(--lime) !important;
-  border: none !important;
-}
-
-.header .brand small {
-  color: #819086 !important;
-}
-
-
-/* =========================================
-   ROUTEMATEE � LIQUID GLASS MAP SECTION
-   ========================================= */
-
-/* Main YOUR ROUTE, CONNECTED glass card */
-.hero-art {
-  position: relative !important;
-  overflow: hidden !important;
-  border-radius: 30px !important;
-
-  background:
-    radial-gradient(
-      circle at 12% 5%,
-      rgba(255,255,255,.95),
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at 90% 95%,
-      rgba(183,227,106,.20),
-      transparent 45%
-    ),
-    linear-gradient(
-      145deg,
-      rgba(255,255,255,.78),
-      rgba(238,246,235,.48)
-    ) !important;
-
-  border: 1px solid rgba(255,255,255,.95) !important;
-
-  backdrop-filter: blur(30px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(30px) saturate(190%) !important;
-
-  box-shadow:
-    inset 0 1.5px 2px rgba(255,255,255,.95),
-    inset 0 -1px 2px rgba(183,227,106,.16),
-    0 18px 45px rgba(18,61,42,.11),
-    0 3px 10px rgba(18,61,42,.04) !important;
-
-  transition: transform .35s ease, box-shadow .35s ease !important;
-}
-
-/* Glossy reflection */
-.hero-art::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: 2;
-
-  background: linear-gradient(
-    135deg,
-    rgba(255,255,255,.38),
-    transparent 35%,
-    transparent 70%,
-    rgba(183,227,106,.09)
-  );
-}
-
-/* YOUR ROUTE, CONNECTED heading */
-.hero-art .art-top {
-  position: relative;
-  z-index: 3;
-  background: rgba(255,255,255,.38) !important;
-  border-bottom: 1px solid rgba(255,255,255,.75) !important;
-  backdrop-filter: blur(20px) saturate(180%);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-}
-
-/* Map area */
-.hero-art .map-art {
-  position: relative;
-  overflow: hidden;
-  border-radius: 0 0 26px 26px;
-  background: rgba(255,255,255,.20) !important;
-}
-
-/* Actual interactive map */
-.hero-art .route-preview-container {
-  overflow: hidden !important;
-  border-radius: 0 0 26px 26px !important;
-}
-
-.hero-art .route-preview-map {
-  border-radius: inherit !important;
-}
-
-/* Soft glass effect for map labels */
-.hero-art .map-label {
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-}
-
-/* Gentle hover lift */
-.hero-art:hover {
-  transform: translateY(-3px);
-  box-shadow:
-    inset 0 1.5px 2px rgba(255,255,255,1),
-    0 23px 55px rgba(18,61,42,.14) !important;
-}
-
-
-/* Remove decorative map menu and bottom car badge */
-
-.hero-art .art-menu,
-.hero-art .map-chip {
-  display: none !important;
-}
-
-
-/* Remove bottom decorative section from route map */
-.hero-art .art-bottom {
-  display: none !important;
-}
-
-
-/* RouteMatee - Glass Map Type Switch */
-
-.route-preview-container {
-  position: relative !important;
-}
-
-.map-type-switch {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 1000;
   display: flex;
-  gap: 5px;
-  padding: 5px;
-  border-radius: 13px;
-  background: rgba(255,255,255,.78);
-  border: 1px solid rgba(255,255,255,.95);
-  backdrop-filter: blur(18px) saturate(180%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: 0 5px 18px rgba(18,61,42,.15);
-}
-
-.map-type-switch button {
-  border: 0;
-  border-radius: 9px;
-  padding: 9px 13px;
-  background: transparent;
-  color: #234633;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: all .25s ease;
-}
-
-.map-type-switch button.active {
-  background: #123D2A;
-  color: #ffffff;
-  box-shadow: 0 3px 9px rgba(18,61,42,.2);
-}
-
-.map-type-switch button:hover {
-  transform: translateY(-1px);
-}
-
-
-/* ==========================================
-   ROUTEMATEE � WHITE LIQUID GLASS EXPERIENCE
-   HERO + SIMPLE BY DESIGN
-========================================== */
-
-.hero {
-  position: relative;
-  isolation: isolate;
-  padding-top: 105px !important;
-  padding-bottom: 115px !important;
-}
-
-.hero::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  width: 650px;
-  height: 650px;
-  top: -100px;
-  left: -180px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(183, 227, 106, .15),
-    rgba(255,255,255,0) 70%
-  );
-  pointer-events: none;
-}
-
-.hero-copy {
-  position: relative;
-  padding: 38px;
-  border: 1px solid rgba(255,255,255,.95);
-  border-radius: 30px;
-  background: linear-gradient(
-    145deg,
-    rgba(255,255,255,.94),
-    rgba(247,250,246,.78)
-  );
-  box-shadow:
-    0 25px 70px rgba(18,61,42,.07),
-    inset 0 1px 0 rgba(255,255,255,1);
-  backdrop-filter: blur(28px) saturate(180%);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-}
-
-.hero .eyebrow {
-  display: inline-flex;
-  padding: 10px 15px;
-  border: 1px solid rgba(183,227,106,.35);
-  border-radius: 30px;
-  background: rgba(245,250,238,.9);
-  color: #52783d;
-}
-
-.hero h1 {
-  font-size: clamp(43px, 5vw, 66px);
-  line-height: 1.12;
-  letter-spacing: -3px;
-  color: #123D2A;
-}
-
-.hero h1 em {
-  color: #78A64A;
-}
-
-.hero-sub {
-  font-size: 15px;
-  line-height: 1.9;
-  color: #66766b;
-}
-
-.hero-buttons {
-  gap: 15px;
-  flex-wrap: wrap;
-}
-
-.hero-buttons .btn {
-  min-height: 52px;
-  padding: 15px 23px;
-  border-radius: 16px !important;
-  box-shadow: 0 10px 25px rgba(18,61,42,.16);
-}
-
-.hero-buttons .text-link {
-  min-height: 48px;
-  padding: 0 17px;
-  border: 1px solid rgba(18,61,42,.10);
-  border-radius: 15px;
-  background: rgba(255,255,255,.78);
-  color: #31583e;
-  transition: .3s ease;
-}
-
-.hero-buttons .text-link:hover {
-  background: #f1f7eb;
-  transform: translateY(-2px);
-}
-
-.hero-note {
-  color: #718174;
-}
-
-/* SIMPLE BY DESIGN SECTION */
-
-.how-section {
-  position: relative;
-  background: linear-gradient(
-    180deg,
-    #ffffff 0%,
-    #f9fbf8 100%
-  );
-  border-top: 1px solid #edf2ec;
-}
-
-.how-section .section-heading {
-  max-width: 700px;
-  margin: 0 auto 52px;
-}
-
-.how-section .section-heading .eyebrow {
-  display: inline-flex;
-  padding: 9px 15px;
-  border: 1px solid rgba(183,227,106,.4);
-  border-radius: 30px;
-  background: rgba(245,250,238,.9);
-}
-
-.how-section .section-heading h2 {
-  font-size: clamp(29px, 4vw, 43px);
-  letter-spacing: -1.8px;
-  color: #123D2A;
-  margin: 17px 0 13px;
-}
-
-.how-section .section-heading p {
-  font-size: 14px;
-  line-height: 1.8;
-  color: #78847b;
-}
-
-.steps-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
-}
-
-.steps-grid .step {
-  position: relative;
-  min-height: 190px;
-  padding: 27px;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,.95);
-  border-radius: 23px;
-  background: linear-gradient(
-    145deg,
-    rgba(255,255,255,.96),
-    rgba(246,250,244,.85)
-  );
-  box-shadow:
-    0 12px 35px rgba(18,61,42,.055),
-    inset 0 1px 0 #ffffff;
-  backdrop-filter: blur(22px) saturate(170%);
-  -webkit-backdrop-filter: blur(22px) saturate(170%);
-  transition: transform .35s ease, box-shadow .35s ease;
-}
-
-.steps-grid .step::after {
-  content: "";
-  position: absolute;
-  top: -55px;
-  right: -55px;
-  width: 125px;
-  height: 125px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(183,227,106,.16),
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
-.steps-grid .step:hover {
-  transform: translateY(-7px);
-  box-shadow: 0 22px 45px rgba(18,61,42,.11);
-}
-
-.step-number {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid rgba(183,227,106,.55);
-  border-radius: 13px;
-  background: linear-gradient(145deg, #f5fbe9, #e9f4d9);
-  color: #315d32;
-  font: 800 14px Manrope, sans-serif;
-  box-shadow: 0 5px 14px rgba(18,61,42,.07);
-}
-
-.steps-grid .step h3 {
-  position: relative;
-  z-index: 1;
-  margin: 19px 0 9px;
-  font-size: 16px;
-  color: #173f2b;
-}
-
-.steps-grid .step p {
-  position: relative;
-  z-index: 1;
-  font-size: 12px;
-  line-height: 1.8;
-  color: #78857b;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 700px) {
-  .hero {
-    padding-top: 55px !important;
-    padding-bottom: 70px !important;
-  }
-
-  .hero-copy {
-    padding: 25px 21px;
-    border-radius: 24px;
-  }
-
-  .hero h1 {
-    font-size: 43px;
-    letter-spacing: -2px;
-  }
-
-  .steps-grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 14px;
-  }
-
-  .steps-grid .step {
-    min-height: 185px;
-    padding: 20px;
-  }
-}
-
-@media (max-width: 420px) {
-  .hero-copy {
-    padding: 22px 17px;
-  }
-
-  .hero h1 {
-    font-size: 37px;
-  }
-
-  .steps-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-
-/* RESTORE ORIGINAL ROUTEMATEE BACKGROUND */
-
-.hero-copy {
-  background: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-
-.how-section {
-  background: transparent !important;
-  border-top: none !important;
-}
-
-
-/* RESTORE ORIGINAL HERO HEADING LAYOUT */
-
-@media (min-width: 701px) {
-  .hero {
-    padding-top: 86px !important;
-    padding-bottom: 100px !important;
-  }
-
-  .hero-copy {
-    padding: 0 !important;
-  }
-
-  .hero h1 {
-    font-size: clamp(43px, 4.6vw, 60px) !important;
-    line-height: 1.08 !important;
-    letter-spacing: -3px !important;
-  }
-}
-/* FIX HERO HEADING LINE WRAPPING */
-@media (min-width: 1001px) {
-  .hero-title-first {
-    white-space: nowrap;
-  }
-
-  .hero h1 {
-    font-size: clamp(43px, 4.2vw, 56px) !important;
-  }
-}
-/* ROUTEMATEE HERO - EXACTLY TWO LINES */
-@media (min-width: 701px) {
-  .hero-title-two-lines {
-    width: 100% !important;
-    font-size: clamp(36px, 3.8vw, 52px) !important;
-    line-height: 1.15 !important;
-    letter-spacing: -2px !important;
-    white-space: nowrap !important;
-  }
-
-  .hero-title-two-lines em {
-    white-space: nowrap !important;
-  }
+  align-items: center;
+  justify-content: center;
 }
