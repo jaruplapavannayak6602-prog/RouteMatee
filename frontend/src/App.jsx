@@ -80,6 +80,15 @@ const [authUser, setAuthUser] = useState(null)
 const [showAuth, setShowAuth] = useState(false)
 const [showProfileMenu, setShowProfileMenu] = useState(false)
 const [showManageAccount, setShowManageAccount] = useState(false)
+useEffect(() => {
+  if (window.location.hash === '#profile') {
+    if (authUser) {
+      setShowMyProfile(true)
+    } else {
+      setShowAuth(true)
+    }
+  }
+}, [authUser])
 
 // PROFILE COMPLETION STATE
 const [showProfileCompletion, setShowProfileCompletion] = useState(false)
@@ -161,17 +170,93 @@ const [profileSaving, setProfileSaving] = useState(false)
   }
 // HANDLE JOURNEY TYPE SELECTION
 // HANDLE JOURNEY TYPE SELECTION
-function handleJourneyTypeSelect(selectedType) {
+async function handleJourneyTypeSelect(selectedType) {
   setType(selectedType)
-
   setMatchingJourneys([])
+  setStatus({ loading: false, message: '', error: false })
 
-  setStatus({
-    loading: false,
-    message: '',
-    error: false
-  })
+  // DAILY COMMUTE
+  if (selectedType === 'commute') {
+    if (!authUser) {
+      setStatus({
+        loading: false,
+        message: 'Please sign in to use Daily Commute.',
+        error: true
+      })
+      setShowAuth(true)
+      return
+    }
 
+    setStatus({
+      loading: true,
+      message: 'Loading your regular route...',
+      error: false
+    })
+
+    try {
+      const { data, error } = await supabase
+        .from('regular_commutes')
+        .select('*')
+        .eq('user_id', authUser.id)
+        .maybeSingle()
+
+      if (error) throw error
+
+      if (data) {
+        setForm(prev => ({
+          ...prev,
+          pickup: data.pickup,
+          destination: data.destination
+        }))
+
+        setLocationCoordinates({
+          pickup: {
+            latitude: data.pickup_latitude,
+            longitude: data.pickup_longitude
+          },
+          destination: {
+            latitude: data.destination_latitude,
+            longitude: data.destination_longitude
+          }
+        })
+
+        setStatus({
+          loading: false,
+          message: 'Your regular route has been loaded!',
+          error: false
+        })
+      } else {
+        setForm(prev => ({
+          ...prev,
+          pickup: '',
+          destination: ''
+        }))
+
+        setLocationCoordinates({
+          pickup: null,
+          destination: null
+        })
+
+        setStatus({
+          loading: false,
+          message: 'Select your regular pickup and destination using the map. We will save them automatically.',
+          error: false
+        })
+      }
+    } catch (error) {
+      console.error('Daily commute loading error:', error)
+
+      setStatus({
+        loading: false,
+        message: 'Could not load your regular route. Please try again.',
+        error: true
+      })
+    }
+
+    return
+  }
+
+  // LEAVING NOW
   if (selectedType === 'now') {
     const now = new Date()
 
@@ -188,14 +273,26 @@ function handleJourneyTypeSelect(selectedType) {
     }))
   }
 
-  if (selectedType === 'scheduled') {
-    try {
-      dateInputRef.current?.showPicker()
-    } catch (error) {
-      dateInputRef.current?.focus()
+  // SCHEDULE A RIDE
+ if (selectedType === 'scheduled') {
+  const dateInput = dateInputRef.current
+
+  if (dateInput) {
+    if (typeof dateInput.showPicker === 'function') {
+      try {
+        dateInput.showPicker()
+      } catch (error) {
+        dateInput.focus()
+        dateInput.click()
+      }
+    } else {
+      dateInput.focus()
+      dateInput.click()
     }
-  }
+    }
 }
+}
+
   // OPEN MAP
   function openLocationPicker(type) {
     setLocationType(type)
@@ -203,20 +300,69 @@ function handleJourneyTypeSelect(selectedType) {
   }
 
   // SAVE SELECTED LOCATION
-  function handleLocationSelect(location) {
-    setForm(prev => ({
-      ...prev,
-      [locationType]: location.name
-    }))
-
-    setLocationCoordinates(prev => ({
-      ...prev,
-      [locationType]: {
-        latitude: location.latitude,
-        longitude: location.longitude
-      }
-    }))
+  async function handleLocationSelect(location) {
+  const nextForm = {
+    ...form,
+    [locationType]: location.name
   }
+
+  const nextCoordinates = {
+    ...locationCoordinates,
+    [locationType]: {
+      latitude: location.latitude,
+      longitude: location.longitude
+    }
+  }
+
+  setForm(nextForm)
+  setLocationCoordinates(nextCoordinates)
+
+  // Save when both regular commute locations are selected
+  if (
+    type === 'commute' &&
+    nextCoordinates.pickup &&
+    nextCoordinates.destination &&
+    authUser
+  ) {
+    setStatus({
+      loading: true,
+      message: 'Saving your regular route...',
+      error: false
+    })
+
+    try {
+      const { error } = await supabase
+        .from('regular_commutes')
+        .upsert({
+          user_id: authUser.id,
+          pickup: nextForm.pickup,
+          destination: nextForm.destination,
+          pickup_latitude: nextCoordinates.pickup.latitude,
+          pickup_longitude: nextCoordinates.pickup.longitude,
+          destination_latitude: nextCoordinates.destination.latitude,
+          destination_longitude: nextCoordinates.destination.longitude
+        }, {
+          onConflict: 'user_id'
+        })
+
+      if (error) throw error
+
+      setStatus({
+        loading: false,
+        message: 'Your regular commute has been saved successfully!',
+        error: false
+      })
+    } catch (error) {
+      console.error('Daily commute saving error:', error)
+
+      setStatus({
+        loading: false,
+        message: 'Could not save your regular route. Please try again.',
+        error: true
+      })
+    }
+  }
+}
 
   // CHECK LOGIN SESSION AND SAVE GOOGLE PROFILE
 useEffect(() => {
