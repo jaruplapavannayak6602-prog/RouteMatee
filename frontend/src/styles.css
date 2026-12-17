@@ -3038,3 +3038,20 @@ box-shadow:
     animation: none;
   }
 }
+/* WIDER PUBLISH JOURNEY BUTTON */
+
+.search-form:has(.field:nth-of-type(7)) .search-submit {
+  min-width: 190px !important;
+  width: 100% !important;
+  justify-self: stretch;
+  padding: 0 24px !important;
+  white-space: nowrap;
+}
+
+/* Keep button comfortable on smaller screens */
+@media (max-width: 700px) {
+  .search-form .search-submit {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+}

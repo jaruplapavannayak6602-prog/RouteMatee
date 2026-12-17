@@ -1062,7 +1062,7 @@ async function handleBookingResponse(bookingId, decision) {
           </div>
 
                    <form
-            className="search-form"
+            className={`search-form ${formMode === 'publish' ? 'publish-form' : ''}`}
             onSubmit={formMode === 'publish' ? handlePublishJourney : submit}
           >
 
