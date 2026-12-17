@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+﻿import { useState, useEffect } from 'react'
 import {
   ArrowRight, ArrowUpRight, MapPin, CalendarDays, Clock3, Users,
   ShieldCheck, Route, MessageCircle, Wallet, Menu, X, Leaf, CarFront,
@@ -920,7 +920,6 @@ async function handleBookingResponse(bookingId, decision) {
                 <span className="live-dot"></span>
                 YOUR ROUTE, CONNECTED
               </span>
-              <span className="art-menu">•••</span>
             </div>
 
             <div className="map-art">
@@ -965,9 +964,8 @@ async function handleBookingResponse(bookingId, decision) {
                 <small>Routes come together</small>
               </div>
 
-             <div className="map-chip">
-  <CarFront size={16} />
-  One journey. Shared costs.
+           <div className="map-chip">
+  <span>One journey. Shared costs.</span>
 </div>
 
   </>
@@ -980,9 +978,7 @@ async function handleBookingResponse(bookingId, decision) {
                 <small>Illustrative route preview</small>
               </span>
 
-              <span className="mini-route">
-                <i></i><i></i><i></i>
-              </span>
+          
             </div>
 
           </div>
