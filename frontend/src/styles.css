@@ -2396,18 +2396,17 @@ body {
 .ride-selection .journey-type-options .journey-card.selected {
   background: linear-gradient(
     135deg,
-    rgba(18,61,42,.96) 0%,
-    rgba(40,105,65,.92) 55%,
-    rgba(106,157,81,.88) 100%
+    rgba(255,255,255,.88) 0%,
+    rgba(255,255,255,.58) 45%,
+    rgba(225,240,222,.48) 100%
   ) !important;
 
-  border: 1px solid rgba(255,255,255,.8) !important;
+  border: 2px solid #123D2A !important;
 
   box-shadow:
-    inset 0 1.5px 2px rgba(255,255,255,.45),
-    inset 0 -2px 5px rgba(0,0,0,.08),
-    0 10px 28px rgba(18,61,42,.22),
-    0 0 0 3px rgba(183,227,106,.16) !important;
+    inset 0 1.5px 2px rgba(255,255,255,.98),
+    inset 0 -1px 2px rgba(255,255,255,.35),
+    0 9px 25px rgba(18,61,42,.09) !important;
 }
 
 .ride-selection .journey-type-options .journey-card.selected .journey-text b,
@@ -3055,3 +3054,353 @@ box-shadow:
     width: 100% !important;
   }
 }
+
+/* SELECTED JOURNEY CARD - PRESERVE LIQUID GLASS */
+.ride-selection .journey-type-options .journey-card.selected {
+  background: linear-gradient(
+    135deg,
+    rgba(18,61,42,.96) 0%,
+    rgba(40,105,65,.92) 55%,
+    rgba(106,157,81,.88) 100%
+  ) !important;
+
+  border: 2px solid #123D2A !important;
+
+  box-shadow:
+    inset 0 1.5px 2px rgba(255,255,255,.45),
+    inset 0 -2px 5px rgba(0,0,0,.08),
+    0 10px 28px rgba(18,61,42,.22) !important;
+}
+/* Keep selected card text normal */
+.ride-selection .journey-type-options .journey-card.selected .journey-text b {
+  color: #274332 !important;
+}
+
+.ride-selection .journey-type-options .journey-card.selected .journey-text small {
+  color: #879188 !important;
+}
+
+/* Keep selected icon green */
+.ride-selection .journey-type-options .journey-card.selected .journey-icon {
+  background: #f0f5eb !important;
+  color: #4d7841 !important;
+  border-color: #dce9d2 !important;
+}
+
+/* Remove glass reflection on selected card */
+.ride-selection .journey-type-options .journey-card.selected::before {
+  display: block !important;
+}
+/* RESTORE ORIGINAL SIMPLE JOURNEY CARDS */
+
+.ride-selection .journey-type-options .journey-card {
+  background: #ffffff !important;
+  color: #274332 !important;
+  border: 1px solid #e7ece6 !important;
+  border-radius: 13px !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  transition: .2s !important;
+}
+
+/* Selected: change only the border */
+.ride-selection .journey-type-options .journey-card.selected {
+  background: #ffffff !important;
+  color: #274332 !important;
+  border: 2px solid #123D2A !important;
+  box-shadow: none !important;
+}
+
+/* Remove glass reflection */
+.ride-selection .journey-type-options .journey-card::before {
+  display: none !important;
+}
+
+/* Original icon appearance */
+.ride-selection .journey-type-options .journey-icon {
+  background: #f0f5eb !important;
+  color: #4d7841 !important;
+  border-color: #dce9d2 !important;
+}
+
+/* Original text colours */
+.ride-selection .journey-type-options .journey-card .journey-text b {
+  color: #274332 !important;
+}
+
+.ride-selection .journey-type-options .journey-card .journey-text small {
+  color: #879188 !important;
+}
+.ride-selection .journey-type-options .journey-card.selected {
+  border: 2px solid #123D2A !important;
+}
+/* FORCE DARK GREEN SELECTED BORDER */
+.ride-selection .journey-type-options .journey-card.selected {
+  border: 2px solid #123D2A !important;
+  outline: 1px solid #123D2A !important;
+  outline-offset: -2px !important;
+  box-shadow: none !important;
+}
+.ride-selection .journey-type-options .journey-card.selected {
+  border: 2px solid #D4EDAA !important;
+}
+/* Selected journey option border */
+.ride-selection .journey-type-options .journey-card.selected {
+  border: 2px solid #5B9B45!important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+/* Centre car logo inside Leaving Now icon box */
+.ride-selection .journey-type-options .journey-card:first-child .journey-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+.ride-selection .journey-type-options .journey-card:first-child .journey-icon svg {
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 auto !important;
+  position: static !important;
+  transform: none !important;
+}
+/* Centre calendar logo inside Schedule a Ride icon box */
+.ride-selection .journey-type-options .journey-card:nth-child(2) .journey-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+.ride-selection .journey-type-options .journey-card:nth-child(2) .journey-icon svg {
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 auto !important;
+  position: static !important;
+  transform: none !important;
+}
+/* Centre route logo inside Daily Commute icon box */
+.ride-selection .journey-type-options .journey-card:nth-child(3) .journey-icon {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+}
+
+.ride-selection .journey-type-options .journey-card:nth-child(3) .journey-icon svg {
+  display: block !important;
+  width: 22px !important;
+  height: 22px !important;
+  margin: 0 auto !important;
+  position: static !important;
+  transform: none !important;
+}
+/* Simple iOS Liquid Glass – Original RouteMatee Colours */
+
+.ride-selection .journey-type-options .journey-card {
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.04),
+    0 4px 12px rgba(0, 0, 0, 0.05) !important;
+
+  transition: box-shadow 0.25s ease !important;
+}
+
+/* Selected card – preserve original colours */
+.ride-selection .journey-type-options .journey-card.selected {
+  backdrop-filter: blur(18px) saturate(150%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(150%) !important;
+}
+/* ROUTEMATEE – Enhanced iOS 27 Liquid Glass */
+/* ONLY Leaving Now, Schedule a Ride & Daily Commute */
+
+.ride-selection .journey-type-options .journey-card {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+
+  /* Translucent original white surface */
+  background: rgba(255, 255, 255, 0.76) !important;
+
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+
+  border: 1px solid rgba(255, 255, 255, 0.9) !important;
+  border-radius: 17px !important;
+
+  /* Glass depth and reflective edges */
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,0.95),
+    inset 0 -1px 2px rgba(0,0,0,0.06),
+    inset 1px 0 1px rgba(255,255,255,0.65),
+    0 8px 22px rgba(0,0,0,0.07) !important;
+
+  transition: all 0.3s ease !important;
+}
+
+/* Top glass reflection */
+.ride-selection .journey-type-options .journey-card::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  border-radius: inherit !important;
+
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.85) 0%,
+    rgba(255,255,255,0.28) 18%,
+    transparent 48%,
+    rgba(255,255,255,0.12) 100%
+  ) !important;
+}
+
+/* Soft optical highlight */
+.ride-selection .journey-type-options .journey-card::after {
+  content: "" !important;
+  position: absolute !important;
+  inset: 1px !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  border-radius: inherit !important;
+
+  background: radial-gradient(
+    ellipse at 15% 0%,
+    rgba(255,255,255,0.55),
+    transparent 60%
+  ) !important;
+}
+
+/* Keep icons and text above reflections */
+.ride-selection .journey-type-options .journey-card > * {
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+/* Selected button – preserve original selected border */
+.ride-selection .journey-type-options .journey-card.selected {
+  background: rgba(255,255,255,0.76) !important;
+  border: 2px solid #5B9B45 !important;
+
+  backdrop-filter: blur(28px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) !important;
+
+  box-shadow:
+    inset 0 1.5px 1px rgba(255,255,255,0.95),
+    inset 0 -1px 2px rgba(0,0,0,0.06),
+    0 8px 22px rgba(0,0,0,0.07) !important;
+}
+
+/* Glass interaction */
+.ride-selection .journey-type-options .journey-card:hover {
+  transform: translateY(-2px) !important;
+  box-shadow:
+    inset 0 2px 2px rgba(255,255,255,1),
+    0 12px 26px rgba(0,0,0,0.10) !important;
+}
+/* ROUTEMATEE - FINAL ENHANCED LIQUID GLASS */
+.ride-selection .journey-type-options .journey-card {
+  position: relative !important;
+  isolation: isolate !important;
+  overflow: hidden !important;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.96) 0%,
+    rgba(255,255,255,0.78) 35%,
+    rgba(245,249,239,0.88) 70%,
+    rgba(225,240,222,0.72) 100%
+  ) !important;
+
+  backdrop-filter: blur(32px) saturate(200%) !important;
+  -webkit-backdrop-filter: blur(32px) saturate(200%) !important;
+
+  border: 1px solid rgba(255,255,255,0.98) !important;
+  border-radius: 21px !important;
+
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,1),
+    inset 0 -2px 4px rgba(18,61,42,0.07),
+    inset 2px 0 3px rgba(255,255,255,0.85),
+    0 5px 12px rgba(18,61,42,0.05),
+    0 14px 30px rgba(18,61,42,0.10) !important;
+
+  transition: all 0.3s ease !important;
+}
+
+/* Bright glass reflection */
+.ride-selection .journey-type-options .journey-card::before {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  inset: 0 !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  border-radius: inherit !important;
+
+  background: linear-gradient(
+    155deg,
+    rgba(255,255,255,0.95) 0%,
+    rgba(255,255,255,0.55) 13%,
+    rgba(255,255,255,0.12) 38%,
+    transparent 58%,
+    rgba(183,227,106,0.16) 100%
+  ) !important;
+}
+
+/* Secondary curved light reflection */
+.ride-selection .journey-type-options .journey-card::after {
+  content: "" !important;
+  position: absolute !important;
+  width: 75% !important;
+  height: 65% !important;
+  top: -42% !important;
+  left: -12% !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+  border-radius: 50% !important;
+  background: rgba(255,255,255,0.48) !important;
+  filter: blur(15px) !important;
+}
+
+/* Keep card content above glass reflections */
+.ride-selection .journey-type-options .journey-card > * {
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+/* Preserve original selected background and border */
+.ride-selection .journey-type-options .journey-card.selected {
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.96) 0%,
+    rgba(245,249,239,0.94) 48%,
+    rgba(225,240,222,0.88) 100%
+  ) !important;
+
+  border: 2px solid #5B9B45 !important;
+
+  box-shadow:
+    inset 0 2px 3px rgba(255,255,255,1),
+    inset 0 -2px 4px rgba(18,61,42,0.08),
+    0 6px 15px rgba(18,61,42,0.08),
+    0 14px 30px rgba(18,61,42,0.12) !important;
+}
+
+/* Glass hover effect */
+.ride-selection .journey-type-options .journey-card:hover {
+  transform: translateY(-3px) !important;
+  box-shadow:
+    inset 0 2px 4px rgba(255,255,255,1),
+    0 10px 20px rgba(18,61,42,0.09),
+    0 18px 35px rgba(18,61,42,0.12) !important;
+}
+
