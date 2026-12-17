@@ -1817,7 +1817,7 @@ async function handleBookingResponse(bookingId, decision) {
         className="location-modal-close"
         onClick={() => setShowPreviousRides(false)}
       >
-        ?
+        &#10005;
       </button>
 
       <h2>Previous Rides</h2>
@@ -1985,7 +1985,7 @@ async function handleBookingResponse(bookingId, decision) {
         className="location-modal-close"
         onClick={() => setShowMyProfile(false)}
       >
-        ?
+       &#10005;
       </button>
 
       <h2>My Profile</h2>
