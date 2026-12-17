@@ -260,6 +260,10 @@
 .profile-dropdown .logout-option {
   color: #d32f2f;
   font-weight: 700;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 
