@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react'
+﻿import { useState, useEffect, useRef } from 'react'
 import {
   ArrowRight, ArrowUpRight, MapPin, CalendarDays, Clock3, Users,
   ShieldCheck, Route, MessageCircle, Wallet, Menu, X, Leaf, CarFront,
@@ -10,6 +10,7 @@ import { supabase } from './lib/supabase'
 import LocationPicker from './components/LocationPicker'
 import RoutePreviewMap from './components/RoutePreviewMap'
 export default function App() {
+  const dateInputRef = useRef(null)
     // FORM STATE
   const [form, setForm] = useState({
     pickup: '',
@@ -159,6 +160,7 @@ const [profileSaving, setProfileSaving] = useState(false)
     }))
   }
 // HANDLE JOURNEY TYPE SELECTION
+// HANDLE JOURNEY TYPE SELECTION
 function handleJourneyTypeSelect(selectedType) {
   setType(selectedType)
 
@@ -184,6 +186,14 @@ function handleJourneyTypeSelect(selectedType) {
       date: today,
       time: currentTime
     }))
+  }
+
+  if (selectedType === 'scheduled') {
+    try {
+      dateInputRef.current?.showPicker()
+    } catch (error) {
+      dateInputRef.current?.focus()
+    }
   }
 }
   // OPEN MAP
@@ -742,7 +752,7 @@ async function handleBookingResponse(bookingId, decision) {
            {authUser ? (
   <>
     <span className="welcome-user">
-      Hello, {authUser.user_metadata?.full_name || authUser.email?.split('@')[0]} 👋
+      Hello, {authUser.user_metadata?.full_name || authUser.email?.split('@')[0]} ??
     </span>
 
  <button
@@ -888,7 +898,7 @@ async function handleBookingResponse(bookingId, decision) {
          <h1 className="hero-title-two-lines">
   Your destination,
   <br />
-  <em>someone else’s too.</em>
+  <em>someone else�s too.</em>
 </h1>
 
             <p className="hero-sub">
@@ -994,7 +1004,7 @@ async function handleBookingResponse(bookingId, decision) {
               <div className="eyebrow">START YOUR JOURNEY</div>
               <h2>Where are you headed?</h2>
               <p>
-                Tell us a little about your trip. We’ll help you find people going your way.
+                Tell us a little about your trip. We�ll help you find people going your way.
               </p>
             </div>
 
@@ -1103,12 +1113,13 @@ async function handleBookingResponse(bookingId, decision) {
               <div>
                 <CalendarDays size={18} />
                 <input
-                  type="date"
-                  value={form.date}
-                  onChange={update('date')}
-                  min={new Date().toISOString().slice(0, 10)}
-                  required
-                />
+  ref={dateInputRef}
+  type="date"
+  value={form.date}
+  onChange={update('date')}
+  min={new Date().toISOString().slice(0, 10)}
+  required
+/>
               </div>
             </label>
 
@@ -1179,7 +1190,7 @@ async function handleBookingResponse(bookingId, decision) {
     </label>
 
     <label className="field">
-      <span>ESTIMATED FARE (₹)</span>
+      <span>ESTIMATED FARE (?)</span>
       <div>
         <Wallet size={18} />
         <input
@@ -1205,7 +1216,7 @@ async function handleBookingResponse(bookingId, decision) {
   disabled={status.loading}
 >
              {status.loading
-  ? 'Please wait…'
+  ? 'Please wait�'
   : formMode === 'publish'
     ? 'Publish Journey'
     : 'Find travel partners'}
@@ -1278,7 +1289,7 @@ async function handleBookingResponse(bookingId, decision) {
           <div className="journey-card-footer">
             <span>
               {journey.estimated_fare
-                ? `Estimated fare: ₹${journey.estimated_fare}`
+                ? `Estimated fare: ?${journey.estimated_fare}`
                 : 'Fare to be discussed'}
             </span>
 
@@ -1340,7 +1351,7 @@ async function handleBookingResponse(bookingId, decision) {
 
     {/* SENT REQUESTS */}
     <div className="booking-section">
-      <h3>🕒 Sent Requests</h3>
+      <h3>?? Sent Requests</h3>
 
       {passengerBookingLoading ? (
         <p>Loading requests...</p>
@@ -1394,7 +1405,7 @@ async function handleBookingResponse(bookingId, decision) {
   )}
 </div>{/* REJECTED REQUESTS */}
     <div className="booking-section">
-      <h3>❌ Rejected Requests</h3>
+      <h3>? Rejected Requests</h3>
 
       {passengerRequests.filter(
         b => b.booking_status === 'rejected'
@@ -1550,7 +1561,7 @@ async function handleBookingResponse(bookingId, decision) {
               <h2>Good journeys start with feeling safe.</h2>
 
               <p>
-                We’re building RouteMatee around informed choices,
+                We�re building RouteMatee around informed choices,
                 clear communication and mutual consent.
               </p>
 
@@ -1671,7 +1682,7 @@ async function handleBookingResponse(bookingId, decision) {
 
         <div className="footer-bottom">
           <span>
-            © {new Date().getFullYear()} RouteMatee. All rights reserved.
+            � {new Date().getFullYear()} RouteMatee. All rights reserved.
           </span>
 
           <span>
@@ -1740,7 +1751,7 @@ async function handleBookingResponse(bookingId, decision) {
         className="location-modal-close"
         onClick={() => setShowManageAccount(false)}
       >
-        ✕
+        ?
       </button>
 
       <h2>Manage Account</h2>
@@ -2029,7 +2040,7 @@ async function handleBookingResponse(bookingId, decision) {
         className="location-modal-close"
         onClick={() => setShowLocationPicker(false)}
       >
-        ✕
+        ?
       </button>
 
       <LocationPicker
