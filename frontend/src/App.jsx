@@ -274,28 +274,27 @@ async function handleJourneyTypeSelect(selectedType) {
     }))
   }
 
-  // SCHEDULE A RIDE
- if (selectedType === 'scheduled') {
+ // SCHEDULE A RIDE
+if (selectedType === 'scheduled') {
   const dateInput = dateInputRef.current
 
   if (dateInput) {
-    if (typeof dateInput.showPicker === 'function') {
+    dateInput.focus()
+
+    setTimeout(() => {
       try {
         dateInput.showPicker()
       } catch (error) {
-        dateInput.focus()
-        dateInput.click()
+        console.log('Mobile date picker requires a direct tap.')
       }
-    } else {
-      dateInput.focus()
-      dateInput.click()
-    }
-    }
-}
+    }, 100)
+   }
 }
 
-  // OPEN MAP
-  function openLocationPicker(type) {
+} // End of handleJourneyTypeSelect
+
+// OPEN MAP
+function openLocationPicker(type) {
     setLocationType(type)
     setShowLocationPicker(true)
   }
