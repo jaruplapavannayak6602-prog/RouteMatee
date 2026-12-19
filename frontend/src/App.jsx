@@ -98,6 +98,7 @@ const [profileSaving, setProfileSaving] = useState(false)
 
   // MENU STATE
   const [mobileOpen, setMobileOpen] = useState(false)
+  const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
 
   // MAP LOCATION STATE
   const [showLocationPicker, setShowLocationPicker] = useState(false)
@@ -1010,21 +1011,106 @@ async function handleBookingResponse(bookingId, decision) {
 
         </div>
 
-        {mobileOpen && (
-          <nav className="mobile-nav">
-            {nav}
+       {mobileOpen && (
+  <nav className="mobile-nav">
+<div style={{fontSize: '12px', color: 'red'}}>
+  Auth status: {authUser ? 'LOGGED IN' : 'LOGGED OUT'}
+</div>
+    <a href="#home" onClick={() => setMobileOpen(false)}>
+      Home
+    </a>
+
+    {authUser && (
+      <div className="mobile-profile-section">
+
+        <button
+          type="button"
+          className="mobile-profile-toggle"
+          onClick={() => setMobileProfileOpen(!mobileProfileOpen)}
+        >
+          <span>My Profile</span>
+          <span>{mobileProfileOpen ? '⌃' : '⌄'}</span>
+        </button>
+
+        {mobileProfileOpen && (
+          <div className="mobile-profile-submenu">
 
             <button
               type="button"
               onClick={() => {
-                setShowAuth(true)
+                setShowMyProfile(true)
                 setMobileOpen(false)
+                setMobileProfileOpen(false)
               }}
             >
-              {authUser ? 'Logged in' : 'Log in / Sign up'}
+              My Profile
             </button>
-          </nav>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowManageAccount(true)
+                setMobileOpen(false)
+                setMobileProfileOpen(false)
+              }}
+            >
+              Manage Account
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowPreviousRides(true)
+                setMobileOpen(false)
+                setMobileProfileOpen(false)
+              }}
+            >
+              Previous Rides
+            </button>
+
+          </div>
         )}
+
+      </div>
+    )}
+
+    <a href="#how" onClick={() => setMobileOpen(false)}>
+      How it works
+    </a>
+
+    <a href="#find" onClick={() => setMobileOpen(false)}>
+      Find a ride
+    </a>
+
+    <a href="#about" onClick={() => setMobileOpen(false)}>
+      About
+    </a>
+
+    {authUser ? (
+      <button
+        type="button"
+        onClick={async () => {
+          await supabase.auth.signOut()
+          setMobileOpen(false)
+          setMobileProfileOpen(false)
+        }}
+      >
+        Logout
+      </button>
+    ) : (
+      <button
+        type="button"
+        onClick={() => {
+          setShowAuth(true)
+          setMobileOpen(false)
+        }}
+      >
+        Log in / Sign up
+      </button>
+    )}
+
+  </nav>
+)}
 
       </header>
 
