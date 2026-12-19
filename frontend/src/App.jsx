@@ -1020,60 +1020,6 @@ async function handleBookingResponse(bookingId, decision) {
       Home
     </a>
 
-    {authUser && (
-      <div className="mobile-profile-section">
-
-        <button
-          type="button"
-          className="mobile-profile-toggle"
-          onClick={() => setMobileProfileOpen(!mobileProfileOpen)}
-        >
-          <span>My Profile</span>
-          <span>{mobileProfileOpen ? '⌃' : '⌄'}</span>
-        </button>
-
-        {mobileProfileOpen && (
-          <div className="mobile-profile-submenu">
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowMyProfile(true)
-                setMobileOpen(false)
-                setMobileProfileOpen(false)
-              }}
-            >
-              My Profile
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowManageAccount(true)
-                setMobileOpen(false)
-                setMobileProfileOpen(false)
-              }}
-            >
-              Manage Account
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                setShowPreviousRides(true)
-                setMobileOpen(false)
-                setMobileProfileOpen(false)
-              }}
-            >
-              Previous Rides
-            </button>
-
-          </div>
-        )}
-
-      </div>
-    )}
-
     <a href="#how" onClick={() => setMobileOpen(false)}>
       How it works
     </a>
