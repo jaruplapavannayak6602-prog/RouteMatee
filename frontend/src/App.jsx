@@ -48,9 +48,13 @@ const [bookingSubmittingId, setBookingSubmittingId] = useState(null)
 const [bookingMessages, setBookingMessages] = useState({})
 // PUBLISHER BOOKING REQUESTS
 const [bookingRequests, setBookingRequests] = useState([])
+const [myPublishedJourneys, setMyPublishedJourneys] = useState([])
+const [publishedJourneysLoading, setPublishedJourneysLoading] = useState(false)
 // PASSENGER BOOKING REQUESTS
 const [passengerRequests, setPassengerRequests] = useState([])
 const [showPreviousRides, setShowPreviousRides] = useState(false)
+const [tripToCancel, setTripToCancel] = useState(null)
+const [cancellingTrip, setCancellingTrip] = useState(false)
 const [showMyProfile, setShowMyProfile] = useState(false)
 const [currentTime, setCurrentTime] = useState(Date.now())
 
@@ -63,17 +67,53 @@ useEffect(() => {
   return () => clearInterval(timer)
 }, [])
 
-// Archive accepted rides 24 hours after scheduled departure
-const isArchivedRide = (ride) => {
-  if (!ride.departure_date || !ride.departure_time) return false
+// CHECK WHETHER A BOOKING SHOULD BE VISIBLE ON HOME
+const isVisibleOnHome = (booking) => {
+  const status = booking.booking_status
+  const oneHour = 60 * 60 * 1000
+
+  if (status === 'accepted') {
+  if (!booking.departure_date || !booking.departure_time) return false
 
   const departureTime = new Date(
-    `${ride.departure_date}T${ride.departure_time}`
+    `${booking.departure_date}T${booking.departure_time}`
   ).getTime()
 
   if (!Number.isFinite(departureTime)) return false
 
-  return currentTime >= departureTime + 24 * 60 * 60 * 1000
+  const acceptedAt = new Date(
+    booking.updated_at || booking.created_at
+  ).getTime()
+
+  if (!Number.isFinite(acceptedAt)) return false
+
+  return (
+    currentTime >= acceptedAt &&
+    currentTime <= departureTime + 3 * oneHour
+  )
+}
+
+  if (
+    status === 'pending' ||
+    status === 'rejected' ||
+    status === 'cancelled' ||
+    status === 'trip_cancelled'
+  ) {
+    const timestamp =
+      status === 'pending'
+        ? booking.created_at || booking.requested_at
+        : booking.updated_at || booking.created_at || booking.requested_at
+
+    if (!timestamp) return false
+
+    const changedTime = new Date(timestamp).getTime()
+
+    if (!Number.isFinite(changedTime)) return false
+
+    return currentTime < changedTime + oneHour
+  }
+
+  return false
 }
 // RIDE RATING STATE
 const [rideRatings, setRideRatings] = useState({})
@@ -650,6 +690,7 @@ async function handlePublishJourney(e) {
       message: result.message || 'Your journey has been published!',
       error: false
     })
+        await loadMyPublishedJourneys()
 
    } catch (err) {
     setStatus({
@@ -758,6 +799,34 @@ async function loadBookingRequests() {
     setBookingLoading(false)
   }
 }
+
+// LOAD MY PUBLISHED JOURNEYS
+async function loadMyPublishedJourneys() {
+  if (!authUser) return
+
+  setPublishedJourneysLoading(true)
+
+  try {
+    const { data, error } = await supabase
+      .from('journeys')
+      .select('*')
+      .eq('user_id', authUser.id)
+      .order('created_at', { ascending: false })
+
+    if (error) throw error
+
+    setMyPublishedJourneys(data || [])
+  } catch (err) {
+    console.error('My published journeys error:', err)
+  } finally {
+    setPublishedJourneysLoading(false)
+  }
+}
+
+// LOAD NOTIFICATIONS
+async function loadNotifications() {
+  // Existing code remains unchanged
+}
 // LOAD PUBLISHER NOTIFICATIONS
 async function loadNotifications() {
   if (!authUser) return
@@ -855,14 +924,17 @@ async function handleSubmitRating(ride) {
   }
 }
 
-// AUTOMATICALLY LOAD BOOKING REQUESTS
+// AUTOMATICALLY LOAD BOOKING REQUESTS AND PUBLISHED JOURNEYS
 useEffect(() => {
   if (authUser) {
     loadBookingRequests()
     loadPassengerRequests()
+    loadMyPublishedJourneys()
   } else {
     setBookingRequests([])
     setPassengerRequests([])
+    setMyPublishedJourneys([])
+    setNotifications([])
   }
 }, [authUser])
 // REALTIME PUBLISHER NOTIFICATIONS
@@ -952,6 +1024,69 @@ async function handleCancelBooking(bookingId) {
   } catch (err) {
     console.error('Booking cancellation error:', err)
     alert(err.message || 'Unable to cancel booking.')
+  }
+}
+// PUBLISHER CANCEL INDIVIDUAL BOOKING
+async function handlePublisherCancelBooking(bookingId) {
+  const confirmed = window.confirm(
+    'Are you sure you want to cancel this passenger booking?'
+  )
+
+  if (!confirmed) return
+
+  try {
+    const { error } = await supabase.rpc('publisher_cancel_booking', {
+      p_booking_id: bookingId
+    })
+
+    if (error) throw error
+
+    alert('Passenger booking cancelled successfully.')
+
+    await Promise.all([
+      loadBookingRequests(),
+      loadPassengerRequests(),
+      loadMyPublishedJourneys()
+    ])
+
+  } catch (err) {
+    console.error('Publisher cancellation error:', err)
+    alert(err.message || 'Unable to cancel passenger booking.')
+  }
+}
+// OPEN CANCEL ENTIRE TRIP CONFIRMATION
+function handleCancelEntireTripClick(journey) {
+  setTripToCancel(journey)
+}
+
+// CONFIRM AND CANCEL ENTIRE TRIP
+async function handleConfirmCancelEntireTrip() {
+  if (!tripToCancel || cancellingTrip) return
+
+  setCancellingTrip(true)
+
+  try {
+    const { error } = await supabase.rpc('cancel_entire_trip', {
+      p_journey_id: tripToCancel.id
+    })
+
+    if (error) throw error
+
+    alert('Your trip has been cancelled successfully.')
+
+    setTripToCancel(null)
+
+    await Promise.all([
+      loadMyPublishedJourneys(),
+      loadBookingRequests(),
+      loadPassengerRequests()
+    ])
+
+  } catch (err) {
+    console.error('Entire trip cancellation error:', err)
+    alert(err.message || 'Unable to cancel the trip.')
+  } finally {
+    setCancellingTrip(false)
   }
 }
   const nav = (
@@ -1640,12 +1775,12 @@ if (location.pathname === '/terms') {
       {passengerBookingLoading ? (
         <p>Loading requests...</p>
       ) : passengerRequests.filter(
-        b => b.booking_status === 'pending'
+        b => b.booking_status === 'pending' && isVisibleOnHome(b)
       ).length === 0 ? (
         <p>No pending requests.</p>
       ) : (
         passengerRequests
-          .filter(b => b.booking_status === 'pending')
+          .filter(b => b.booking_status === 'pending' && isVisibleOnHome(b))
           .map(booking => (
             <div className="published-journey-card" key={booking.booking_id}>
               <h3>Waiting for approval</h3>
@@ -1669,13 +1804,13 @@ if (location.pathname === '/terms') {
   <h3>Recently Accepted</h3>
 
   {passengerRequests.filter(
-    b => b.booking_status === 'accepted' && !isArchivedRide(b)
+    b => b.booking_status === 'accepted' && isVisibleOnHome(b)
   ).length === 0 ? (
     <p>No recently accepted rides.</p>
   ) : (
     passengerRequests
       .filter(
-        b => b.booking_status === 'accepted' && !isArchivedRide(b)
+        b => b.booking_status === 'accepted' && isVisibleOnHome(b)
       )
       .map(booking => (
         <div
@@ -1706,12 +1841,12 @@ if (location.pathname === '/terms') {
       <h3>&#10060; Rejected Requests</h3>
 
       {passengerRequests.filter(
-        b => b.booking_status === 'rejected'
+        b => b.booking_status === 'rejected' && isVisibleOnHome(b)
       ).length === 0 ? (
         <p>No rejected requests.</p>
       ) : (
         passengerRequests
-          .filter(b => b.booking_status === 'rejected')
+          .filter(b => b.booking_status === 'rejected' && isVisibleOnHome(b))
           .map(booking => (
             <div className="published-journey-card" key={booking.booking_id}>
               <h3>Request Rejected</h3>
@@ -1723,7 +1858,54 @@ if (location.pathname === '/terms') {
           ))
       )}
     </div>
+{/* CANCELLED REQUESTS */}
+<div className="booking-section">
+  <h3>Cancelled Requests</h3>
 
+  {passengerRequests.filter(
+    b => b.booking_status === 'cancelled' && isVisibleOnHome(b)
+  ).length === 0 ? (
+    <p>No cancelled requests.</p>
+  ) : (
+    passengerRequests
+      .filter(
+        b => b.booking_status === 'cancelled' && isVisibleOnHome(b)
+      )
+      .map(booking => (
+        <div className="published-journey-card" key={booking.booking_id}>
+          <h3>Booking Cancelled</h3>
+          <p>From: {booking.pickup_location}</p>
+          <p>To: {booking.drop_location}</p>
+          <p>Date: {booking.departure_date}</p>
+          <p>Status: Cancelled</p>
+        </div>
+      ))
+  )}
+</div>
+{/* TRIP CANCELLED REQUESTS */}
+<div className="booking-section">
+  <h3>Trip Cancelled</h3>
+
+  {passengerRequests.filter(
+    b => b.booking_status === 'trip_cancelled' && isVisibleOnHome(b)
+  ).length === 0 ? (
+    <p>No trip cancellations.</p>
+  ) : (
+    passengerRequests
+      .filter(
+        b => b.booking_status === 'trip_cancelled' && isVisibleOnHome(b)
+      )
+      .map(booking => (
+        <div className="published-journey-card" key={booking.booking_id}>
+          <h3>Trip Cancelled by Publisher</h3>
+          <p>From: {booking.pickup_location}</p>
+          <p>To: {booking.drop_location}</p>
+          <p>Date: {booking.departure_date}</p>
+          <p>Status: Trip Cancelled</p>
+        </div>
+      ))
+  )}
+</div>
     <button
       type="button"
       onClick={loadPassengerRequests}
@@ -1795,14 +1977,14 @@ if (location.pathname === '/terms') {
 
     {/* PENDING BOOKING REQUESTS */}
     {bookingRequests.some(
-      b => b.booking_status === 'pending'
+      b => b.booking_status === 'pending' && isVisibleOnHome(b)
     ) && (
       <div>
         <h2>Incoming Booking Requests</h2>
         <p>Passengers requesting to join your rides.</p>
 
         {bookingRequests
-          .filter(b => b.booking_status === 'pending')
+          .filter(b => b.booking_status === 'pending' && isVisibleOnHome(b))
           .map(booking => (
             <div
               className="published-journey-card"
@@ -1842,15 +2024,61 @@ if (location.pathname === '/terms') {
                 >
                   Reject
                 </button>
+                <button
+  type="button"
+  className="cancel-booking-btn"
+  onClick={() => handlePublisherCancelBooking(booking.booking_id)}
+>
+  Cancel Booking
+</button>
               </div>
             </div>
           ))}
       </div>
     )}
+{/* ACCEPTED BOOKINGS */}
+{bookingRequests.some(
+  b => b.booking_status === 'accepted' && isVisibleOnHome(b)
+) && (
+  <div className="booking-section">
+    <h2>Accepted Bookings</h2>
+    <p>Passengers confirmed for your rides.</p>
 
+    {bookingRequests
+      .filter(
+        b => b.booking_status === 'accepted' && isVisibleOnHome(b)
+      )
+      .map(booking => (
+        <div
+          className="published-journey-card"
+          key={booking.booking_id}
+        >
+          <span className="journey-badge">ACCEPTED</span>
+
+          <h3>{booking.passenger_name}</h3>
+
+          <p>From: {booking.pickup_location}</p>
+          <p>To: {booking.drop_location}</p>
+          <p>Date: {booking.departure_date}</p>
+          <p>Time: {booking.departure_time}</p>
+          <p>Seats: {booking.seats_requested}</p>
+
+          <button
+            type="button"
+            className="cancel-booking-btn"
+            onClick={() =>
+              handlePublisherCancelBooking(booking.booking_id)
+            }
+          >
+            Cancel Booking
+          </button>
+        </div>
+      ))}
+  </div>
+)}
     {/* CANCELLED BOOKINGS */}
     {bookingRequests.some(
-      b => b.booking_status === 'cancelled'
+      b => b.booking_status === 'cancelled' && isVisibleOnHome(b)
     ) && (
       <div className="cancelled-bookings">
 
@@ -1858,7 +2086,7 @@ if (location.pathname === '/terms') {
         <p>Passengers who cancelled their bookings.</p>
 
         {bookingRequests
-          .filter(b => b.booking_status === 'cancelled')
+          .filter(b => b.booking_status === 'cancelled' && isVisibleOnHome(b))
           .map(booking => (
             <div
               className="published-journey-card"
@@ -1879,7 +2107,73 @@ if (location.pathname === '/terms') {
           ))}
       </div>
     )}
+{/* TRIP CANCELLED BOOKINGS */}
+{bookingRequests.some(
+  b => b.booking_status === 'trip_cancelled' && isVisibleOnHome(b)
+) && (
+  <div className="cancelled-bookings">
+    <h2>Trips Cancelled</h2>
+    <p>Bookings affected by a cancelled trip.</p>
 
+    {bookingRequests
+      .filter(
+        b => b.booking_status === 'trip_cancelled' && isVisibleOnHome(b)
+      )
+      .map(booking => (
+        <div
+          className="published-journey-card"
+          key={booking.booking_id}
+        >
+          <span className="journey-badge">TRIP CANCELLED</span>
+
+          <h3>{booking.passenger_name}</h3>
+
+          <p>From: {booking.pickup_location}</p>
+          <p>To: {booking.drop_location}</p>
+          <p>Date: {booking.departure_date}</p>
+          <p>Time: {booking.departure_time}</p>
+          <p>Seats: {booking.seats_requested}</p>
+        </div>
+      ))}
+  </div>
+)}
+{/* MY PUBLISHED JOURNEYS */}
+<div className="booking-section">
+  <h2>My Published Journeys</h2>
+  <p>Manage the trips you have published.</p>
+
+  {publishedJourneysLoading ? (
+    <p>Loading your journeys...</p>
+  ) : myPublishedJourneys.length === 0 ? (
+    <p>You haven't published any journeys yet.</p>
+  ) : (
+    myPublishedJourneys.map(journey => (
+      <div className="published-journey-card" key={journey.id}>
+        <h3>
+          {journey.pickup_location} → {journey.drop_location}
+        </h3>
+
+        <p>Date: {journey.departure_date}</p>
+        <p>Time: {journey.departure_time}</p>
+        <p>Available seats: {journey.available_seats}</p>
+
+        <p>
+          Status: {journey.journey_status || journey.status || 'Upcoming'}
+        </p>
+
+        {(journey.journey_status || journey.status) !== 'cancelled' && (
+          <button
+            type="button"
+            className="cancel-booking-btn"
+            onClick={() => handleCancelEntireTripClick(journey)}
+          >
+            Cancel Entire Trip
+          </button>
+        )}
+      </div>
+    ))
+  )}
+</div>
   </div>
 )}
     </section>
@@ -2228,32 +2522,29 @@ if (location.pathname === '/terms') {
 
     {passengerBookingLoading ? (
       <p>Loading your previous rides...</p>
-    ) : passengerRequests.filter(
-      ride =>
-        ride.booking_status === 'accepted' &&
-        isArchivedRide(ride)
-    ).length === 0 ? (
+    ) : passengerRequests.length === 0 ? (
       <p>You haven't completed any rides yet.</p>
     ) : (
-      passengerRequests
-        .filter(
-          ride =>
-            ride.booking_status === 'accepted' &&
-            isArchivedRide(ride)
-        )
-        .map(ride => (
+      passengerRequests.map(ride => (
           <div
             className="published-journey-card"
             key={ride.booking_id}
           >
-            <h3>Completed Ride</h3>
+            <h3>
+  {ride.booking_status === 'accepted' && 'Accepted Ride'}
+  {ride.booking_status === 'pending' && 'Pending Request'}
+  {ride.booking_status === 'rejected' && 'Rejected Request'}
+  {ride.booking_status === 'cancelled' && 'CANCELLED'}
+  {ride.booking_status === 'trip_cancelled' && 'TRIP CANCELLED'}
+</h3>
 
             <p><strong>From:</strong> {ride.pickup_location}</p>
             <p><strong>To:</strong> {ride.drop_location}</p>
             <p><strong>Date:</strong> {ride.departure_date}</p>
             <p><strong>Time:</strong> {ride.departure_time}</p>
             <p><strong>Publisher:</strong> {ride.publisher_name}</p>
-            <div className="ride-rating-section">
+            {ride.booking_status === 'accepted' && (
+  <div className="ride-rating-section">
               <h4>Rate Your Ride</h4>
 
               {savedRatings.find(r => r.booking_id === ride.booking_id) ? (
@@ -2356,6 +2647,7 @@ if (location.pathname === '/terms') {
                 </>
               )}
             </div>
+            )}
             <p><strong>Seats:</strong> {ride.seats_requested}</p>
           </div>
         ))
@@ -2371,6 +2663,55 @@ if (location.pathname === '/terms') {
       >
         Close
       </button>
+
+    </div>
+  </div>
+)}
+{/* CANCEL ENTIRE TRIP CONFIRMATION MODAL */}
+{tripToCancel && (
+  <div className="location-modal-overlay">
+    <div className="location-modal manage-account-modal">
+
+      <h2>Cancel Entire Trip?</h2>
+
+      <p>
+        Are you sure you want to cancel this entire trip?
+      </p>
+
+      <div className="published-journey-card">
+        <h3>
+          {tripToCancel.pickup_location} → {tripToCancel.drop_location}
+        </h3>
+        <p>Date: {tripToCancel.departure_date}</p>
+        <p>Time: {tripToCancel.departure_time}</p>
+      </div>
+
+      <p>
+        <strong>Important:</strong> All pending and accepted passenger
+        bookings for this trip will be cancelled. Affected passengers
+        will receive an in-app notification. This action cannot be undone.
+      </p>
+
+      <div className="booking-actions">
+        <button
+          type="button"
+          onClick={() => setTripToCancel(null)}
+          disabled={cancellingTrip}
+        >
+          Go Back
+        </button>
+
+        <button
+          type="button"
+          className="cancel-booking-btn"
+          onClick={handleConfirmCancelEntireTrip}
+          disabled={cancellingTrip}
+        >
+          {cancellingTrip
+            ? 'Cancelling...'
+            : 'Yes, Cancel Entire Trip'}
+        </button>
+      </div>
 
     </div>
   </div>
