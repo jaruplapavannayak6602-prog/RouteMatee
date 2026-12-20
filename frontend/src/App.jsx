@@ -128,6 +128,7 @@ const [notificationLoading, setNotificationLoading] = useState(false)
 const [authUser, setAuthUser] = useState(null)
 const [showAuth, setShowAuth] = useState(false)
 const [showProfileMenu, setShowProfileMenu] = useState(false)
+const [showLogoutConfirm, setShowLogoutConfirm] = useState(false)
 const [showManageAccount, setShowManageAccount] = useState(false)
 useEffect(() => {
   if (window.location.hash === '#profile') {
@@ -1208,17 +1209,16 @@ if (location.pathname === '/terms') {
     >
       Previous Rides
     </button>
-
-    <button
-      type="button"
-      className="logout-option"
-      onClick={async () => {
-        await supabase.auth.signOut()
-        setShowProfileMenu(false)
-      }}
-    >
-      Logout
-    </button>
+<button
+  type="button"
+  className="logout-option"
+  onClick={() => {
+    setShowLogoutConfirm(true)
+    setShowProfileMenu(false)
+  }}
+>
+  Logout
+</button>
   </div>
 )}
   </>
@@ -1274,16 +1274,16 @@ if (location.pathname === '/terms') {
     </Link>
 
     {authUser ? (
-      <button
-        type="button"
-        onClick={async () => {
-          await supabase.auth.signOut()
-          setMobileOpen(false)
-          setMobileProfileOpen(false)
-        }}
-      >
-        Logout
-      </button>
+     <button
+  type="button"
+  onClick={() => {
+    setShowLogoutConfirm(true)
+    setMobileOpen(false)
+    setMobileProfileOpen(false)
+  }}
+>
+  Logout
+</button>
     ) : (
       <button
         type="button"
@@ -2710,6 +2710,49 @@ if (location.pathname === '/terms') {
           {cancellingTrip
             ? 'Cancelling...'
             : 'Yes, Cancel Entire Trip'}
+        </button>
+      </div>
+
+    </div>
+  </div>
+)}
+{/* LOGOUT CONFIRMATION MODAL */}
+{showLogoutConfirm && (
+  <div className="location-modal-overlay">
+    <div className="location-modal manage-account-modal logout-confirm-modal">
+
+      <h2>Confirm Logout</h2>
+
+      <p>
+        Are you sure you want to log out of your RouteMatee account?
+      </p>
+
+      <div className="booking-actions">
+        <button
+          type="button"
+          onClick={() => setShowLogoutConfirm(false)}
+        >
+          Cancel
+        </button>
+
+        <button
+          type="button"
+          className="cancel-booking-btn"
+          onClick={async () => {
+            const { error } = await supabase.auth.signOut()
+
+            if (error) {
+              alert(error.message)
+              return
+            }
+
+            setShowLogoutConfirm(false)
+            setShowProfileMenu(false)
+            setMobileOpen(false)
+            setMobileProfileOpen(false)
+          }}
+        >
+          Yes, Logout
         </button>
       </div>
 
