@@ -11,6 +11,7 @@ import { supabase } from './lib/supabase'
 import LocationPicker from './components/LocationPicker'
 import RoutePreviewMap from './components/RoutePreviewMap'
 import About from './components/About'
+import Safety from './components/Safety'
 export default function App() {
   const location = useLocation()
   const dateInputRef = useRef(null)
@@ -876,6 +877,10 @@ async function handleBookingResponse(bookingId, decision) {
 
   if (location.pathname === '/about') {
     return <About />
+  }
+
+  if (location.pathname === '/safety') {
+    return <Safety />
   }
 
   return (
@@ -1749,9 +1754,9 @@ async function handleBookingResponse(bookingId, decision) {
                 clear communication and mutual consent.
               </p>
 
-              <a className="btn btn-lime" href="#safety">
+              <Link className="btn btn-lime" to="/safety">
                 Explore safety principles <ArrowRight size={17} />
-              </a>
+              </Link>
             </div>
 
             <div className="safety-list" id="safety">
@@ -1850,7 +1855,7 @@ async function handleBookingResponse(bookingId, decision) {
               <b>RouteMatee</b>
               <Link to="/about">About us</Link>
               <a href="mailto:hello@routematee.in">Contact</a>
-              <a href="#safety">Safety guidelines</a>
+              <Link to="/safety">Safety guidelines</Link>
             </div>
 
             <div>
@@ -2253,6 +2258,11 @@ async function handleBookingResponse(bookingId, decision) {
     </div>
   )
 }
+
+
+
+
+
 
 
 
