@@ -81,6 +81,9 @@ const [ratingSubmittingId, setRatingSubmittingId] = useState(null)
 const [savedRatings, setSavedRatings] = useState([])
 const [passengerBookingLoading, setPassengerBookingLoading] = useState(false)
 const [bookingLoading, setBookingLoading] = useState(false)
+// PUBLISHER NOTIFICATIONS
+const [notifications, setNotifications] = useState([])
+const [notificationLoading, setNotificationLoading] = useState(false)
  // AUTHENTICATION STATE
 const [authUser, setAuthUser] = useState(null)
 const [showAuth, setShowAuth] = useState(false)
@@ -755,6 +758,30 @@ async function loadBookingRequests() {
     setBookingLoading(false)
   }
 }
+// LOAD PUBLISHER NOTIFICATIONS
+async function loadNotifications() {
+  if (!authUser) return
+
+  setNotificationLoading(true)
+
+  try {
+    const { data, error } = await supabase
+      .from('notifications')
+      .select('*')
+      .eq('recipient_id', authUser.id)
+      .order('created_at', { ascending: false })
+      .limit(20)
+
+    if (error) throw error
+
+    setNotifications(data || [])
+  } catch (err) {
+    console.error('Notifications loading error:', err)
+  } finally {
+    setNotificationLoading(false)
+  }
+}
+
 // LOAD PASSENGER BOOKING REQUESTS
 async function loadPassengerRequests() {
   if (!authUser) return
@@ -838,6 +865,40 @@ useEffect(() => {
     setPassengerRequests([])
   }
 }, [authUser])
+// REALTIME PUBLISHER NOTIFICATIONS
+useEffect(() => {
+  if (!authUser) {
+    setNotifications([])
+    return
+  }
+
+  loadNotifications()
+
+  const channel = supabase
+    .channel(`notifications-${authUser.id}`)
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'notifications',
+        filter: `recipient_id=eq.${authUser.id}`
+      },
+      (payload) => {
+        setNotifications(prev => [
+          payload.new,
+          ...prev.filter(item => item.id !== payload.new.id)
+        ].slice(0, 20))
+
+        loadBookingRequests()
+      }
+    )
+    .subscribe()
+
+  return () => {
+    supabase.removeChannel(channel)
+  }
+}, [authUser])
 // ACCEPT OR DECLINE A BOOKING
 async function handleBookingResponse(bookingId, decision) {
   try {
@@ -866,7 +927,33 @@ async function handleBookingResponse(bookingId, decision) {
     })
   }
 }
+// CANCEL PASSENGER BOOKING
+async function handleCancelBooking(bookingId) {
+  const confirmed = window.confirm(
+    'Are you sure you want to cancel this booking?'
+  )
 
+  if (!confirmed) return
+
+  try {
+    const { error } = await supabase.rpc('cancel_booking', {
+      p_booking_id: bookingId
+    })
+
+    if (error) throw error
+
+    alert('Your booking has been cancelled successfully.')
+
+    await Promise.all([
+      loadPassengerRequests(),
+      loadBookingRequests()
+    ])
+
+  } catch (err) {
+    console.error('Booking cancellation error:', err)
+    alert(err.message || 'Unable to cancel booking.')
+  }
+}
   const nav = (
     
     <>
@@ -1566,6 +1653,13 @@ if (location.pathname === '/terms') {
               <p>To: {booking.drop_location}</p>
               <p>Date: {booking.departure_date}</p>
               <p>Status: Pending</p>
+              <button
+  type="button"
+  className="cancel-booking-btn"
+  onClick={() => handleCancelBooking(booking.booking_id)}
+>
+  Cancel Request
+</button>
             </div>
           ))
       )}
@@ -1594,6 +1688,13 @@ if (location.pathname === '/terms') {
           <p>Date: {booking.departure_date}</p>
           <p>Time: {booking.departure_time}</p>
           <p>Status: Accepted</p>
+          <button
+  type="button"
+  className="cancel-booking-btn"
+  onClick={() => handleCancelBooking(booking.booking_id)}
+>
+  Cancel Booking
+</button>
           <p>Publisher: {booking.publisher_name}</p>
           <p>Phone: {booking.publisher_phone}</p>
           <p>Email: {booking.publisher_email}</p>
@@ -1632,63 +1733,154 @@ if (location.pathname === '/terms') {
 
   </div>
 )}
-{/* USER B - INCOMING BOOKING REQUESTS */}
-{authUser && bookingRequests.some(
-  b => b.booking_status === 'pending'
-) && (
+{/* USER B - PUBLISHER BOOKING DASHBOARD */}
+{authUser && (
   <div className="matching-journeys">
 
-    <h2>Incoming Booking Requests</h2>
-    <p>Passengers requesting to join your rides.</p>
+    {/* NOTIFICATIONS */}
+    {notifications.length > 0 && (
+      <div className="publisher-notifications">
 
-    {bookingRequests
-      .filter(b => b.booking_status === 'pending')
-      .map(booking => (
-        <div
-          className="published-journey-card"
-          key={booking.booking_id}
-        >
-          <span className="journey-badge">PENDING</span>
+        <h2>
+          Notifications
+          {notifications.filter(n => !n.is_read).length > 0 && (
+            <span className="journey-badge">
+              {notifications.filter(n => !n.is_read).length} NEW
+            </span>
+          )}
+        </h2>
 
-          <h3>{booking.passenger_name}</h3>
+        {notifications.map(notification => (
+          <div
+            className="published-journey-card"
+            key={notification.id}
+          >
+            <p>{notification.message}</p>
 
-          <p>From: {booking.pickup_location}</p>
-          <p>To: {booking.drop_location}</p>
-          <p>Date: {booking.departure_date}</p>
-          <p>Time: {booking.departure_time}</p>
-          <p>Seats: {booking.seats_requested}</p>
+            <p>
+              {new Date(notification.created_at).toLocaleString()}
+            </p>
 
-          <div className="booking-actions">
+            {!notification.is_read && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const { error } = await supabase
+                    .from('notifications')
+                    .update({ is_read: true })
+                    .eq('id', notification.id)
 
-            <button
-              type="button"
-              onClick={() =>
-                handleBookingResponse(
-                  booking.booking_id,
-                  'accepted'
-                )
-              }
-            >
-              Accept
-            </button>
+                  if (error) {
+                    console.error('Notification update error:', error)
+                    return
+                  }
 
-            <button
-              type="button"
-              onClick={() =>
-                handleBookingResponse(
-                  booking.booking_id,
-                  'rejected'
-                )
-              }
-            >
-              Reject
-            </button>
-
+                  setNotifications(prev =>
+                    prev.map(n =>
+                      n.id === notification.id
+                        ? { ...n, is_read: true }
+                        : n
+                    )
+                  )
+                }}
+              >
+                Mark as Read
+              </button>
+            )}
           </div>
-        </div>
-      ))}
+        ))}
 
-    </div>
+      </div>
+    )}
+
+    {/* PENDING BOOKING REQUESTS */}
+    {bookingRequests.some(
+      b => b.booking_status === 'pending'
+    ) && (
+      <div>
+        <h2>Incoming Booking Requests</h2>
+        <p>Passengers requesting to join your rides.</p>
+
+        {bookingRequests
+          .filter(b => b.booking_status === 'pending')
+          .map(booking => (
+            <div
+              className="published-journey-card"
+              key={booking.booking_id}
+            >
+              <span className="journey-badge">PENDING</span>
+
+              <h3>{booking.passenger_name}</h3>
+
+              <p>From: {booking.pickup_location}</p>
+              <p>To: {booking.drop_location}</p>
+              <p>Date: {booking.departure_date}</p>
+              <p>Time: {booking.departure_time}</p>
+              <p>Seats: {booking.seats_requested}</p>
+
+              <div className="booking-actions">
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleBookingResponse(
+                      booking.booking_id,
+                      'accepted'
+                    )
+                  }
+                >
+                  Accept
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleBookingResponse(
+                      booking.booking_id,
+                      'rejected'
+                    )
+                  }
+                >
+                  Reject
+                </button>
+              </div>
+            </div>
+          ))}
+      </div>
+    )}
+
+    {/* CANCELLED BOOKINGS */}
+    {bookingRequests.some(
+      b => b.booking_status === 'cancelled'
+    ) && (
+      <div className="cancelled-bookings">
+
+        <h2>Cancelled Bookings</h2>
+        <p>Passengers who cancelled their bookings.</p>
+
+        {bookingRequests
+          .filter(b => b.booking_status === 'cancelled')
+          .map(booking => (
+            <div
+              className="published-journey-card"
+              key={booking.booking_id}
+            >
+              <span className="journey-badge">
+                CANCELLED
+              </span>
+
+              <h3>{booking.passenger_name}</h3>
+
+              <p>From: {booking.pickup_location}</p>
+              <p>To: {booking.drop_location}</p>
+              <p>Date: {booking.departure_date}</p>
+              <p>Time: {booking.departure_time}</p>
+              <p>Seats: {booking.seats_requested}</p>
+            </div>
+          ))}
+      </div>
+    )}
+
+  </div>
 )}
     </section>
 

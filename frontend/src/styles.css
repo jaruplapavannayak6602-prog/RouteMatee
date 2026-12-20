@@ -4684,4 +4684,28 @@ box-shadow:
 .auth-terms a:hover {
   color: #6b963c;
 }
+/* CANCEL BOOKING BUTTON */
+.cancel-booking-btn {
+  margin-top: 12px;
+  padding: 10px 20px;
+  border: 1px solid #dc6b6b;
+  border-radius: 10px;
+  background: #fff1f1;
+  color: #b42323;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
 
+.cancel-booking-btn:hover {
+  background: #b42323;
+  color: #ffffff;
+  border-color: #b42323;
+  transform: translateY(-1px);
+}
+
+.cancel-booking-btn:active {
+  transform: scale(0.97);
+}
