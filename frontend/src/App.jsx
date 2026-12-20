@@ -1,4 +1,5 @@
 ﻿import { useState, useEffect, useRef } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import {
   ArrowRight, ArrowUpRight, MapPin, CalendarDays, Clock3, Users,
   ShieldCheck, Route, MessageCircle, Wallet, Menu, X, Leaf, CarFront,
@@ -9,7 +10,9 @@ import Auth from './components/Auth'
 import { supabase } from './lib/supabase'
 import LocationPicker from './components/LocationPicker'
 import RoutePreviewMap from './components/RoutePreviewMap'
+import About from './components/About'
 export default function App() {
+  const location = useLocation()
   const dateInputRef = useRef(null)
     // FORM STATE
   const [form, setForm] = useState({
@@ -867,9 +870,13 @@ async function handleBookingResponse(bookingId, decision) {
       <a href="#home" onClick={() => setMobileOpen(false)}>Home</a>
       <a href="#how" onClick={() => setMobileOpen(false)}>How it works</a>
       <a href="#find" onClick={() => setMobileOpen(false)}>Find a ride</a>
-      <a href="#about" onClick={() => setMobileOpen(false)}>About</a>
+      <Link to="/about" onClick={() => setMobileOpen(false)}>About</Link>
     </>
   )
+
+  if (location.pathname === '/about') {
+    return <About />
+  }
 
   return (
     <div>
@@ -1027,9 +1034,9 @@ async function handleBookingResponse(bookingId, decision) {
       Find a ride
     </a>
 
-    <a href="#about" onClick={() => setMobileOpen(false)}>
+    <Link to="/about" onClick={() => setMobileOpen(false)}>
       About
-    </a>
+    </Link>
 
     {authUser ? (
       <button
@@ -1841,7 +1848,7 @@ async function handleBookingResponse(bookingId, decision) {
 
             <div>
               <b>RouteMatee</b>
-              <a href="#about">About us</a>
+              <Link to="/about">About us</Link>
               <a href="mailto:hello@routematee.in">Contact</a>
               <a href="#safety">Safety guidelines</a>
             </div>
@@ -2246,5 +2253,8 @@ async function handleBookingResponse(bookingId, decision) {
     </div>
   )
 }
+
+
+
 
 
