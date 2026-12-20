@@ -2477,14 +2477,36 @@ if (location.pathname === '/terms') {
           type="button"
           className="book-slot-btn"
           onClick={async () => {
-            const { error } = await supabase.auth.linkIdentity({
-              provider: 'google'
-            })
+  try {
+    const {
+      data: { session },
+      error: sessionError
+    } = await supabase.auth.getSession()
 
-            if (error) {
-              alert(error.message)
-            }
-          }}
+    if (sessionError) throw sessionError
+
+    if (!session) {
+      alert('Your login session has expired. Please log in again.')
+      return
+    }
+
+    const { error } = await supabase.auth.linkIdentity({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+        queryParams: {
+          prompt: 'select_account'
+        }
+      }
+    })
+
+    if (error) throw error
+
+  } catch (error) {
+    console.error('Google account linking error:', error)
+    alert(error.message || 'Unable to connect Google account.')
+  }
+}}
         >
           + Add another Google account
         </button>
