@@ -14,6 +14,7 @@ import About from './components/About'
 import Safety from './components/Safety'
 import Privacy from './components/Privacy'
 import Terms from './components/Terms'
+import FAQs from './components/FAQs'
 export default function App() {
   const location = useLocation()
   const dateInputRef = useRef(null)
@@ -1113,6 +1114,9 @@ if (location.pathname === '/privacy') {
 
 if (location.pathname === '/terms') {
   return <Terms />
+}
+if (location.pathname === '/faqs') {
+  return <FAQs />
 }
   return (
     <div>
@@ -2355,7 +2359,7 @@ if (location.pathname === '/terms') {
   <b>Information</b>
   <Link to="/privacy">Privacy policy</Link>
   <Link to="/terms">Terms & conditions</Link>
-  <a href="#faqs">FAQs</a>
+ <Link to="/faqs">FAQs</Link>
 </div>
 
           </div>
