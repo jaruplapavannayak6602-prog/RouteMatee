@@ -56,11 +56,25 @@
   position: absolute;
   top: 12px;
   right: 16px;
-  border: 0;
-  background: transparent;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: #eaf2e8;
   color: #183528;
-  font-size: 30px;
+  font-size: 20px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.auth-close:hover {
+  background: #123d2a;
+  color: #ffffff;
+  transform: rotate(90deg);
 }
 
 .auth-box form {

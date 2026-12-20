@@ -169,7 +169,7 @@ export default function Auth({ onClose }) {
           onClick={onClose}
           type="button"
         >
-          Ã—
+           &#10005;
         </button>
 
         <h2>
