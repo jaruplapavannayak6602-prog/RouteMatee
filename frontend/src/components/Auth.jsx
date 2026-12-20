@@ -1,4 +1,5 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 
 export default function Auth({ onClose }) {
@@ -9,6 +10,7 @@ export default function Auth({ onClose }) {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [message, setMessage] = useState('')
+  const [termsAccepted, setTermsAccepted] = useState(false)
 
   // Save profile in Supabase
   async function saveProfile(user, phoneNumber = '', fullName = '') {
@@ -43,6 +45,10 @@ export default function Auth({ onClose }) {
 
     // Mandatory signup validation
     if (mode === 'signup') {
+      if (!termsAccepted) {
+        setMessage('Please accept the Terms & Conditions and Privacy Policy.')
+        return
+      }
       if (!name.trim()) {
         setMessage('Please enter your full name.')
         return
@@ -92,6 +98,11 @@ export default function Auth({ onClose }) {
 
     if (!supabase) {
       setMessage('Supabase is not configured.')
+      return
+    }
+
+    if (mode === 'signup' && !termsAccepted) {
+      setMessage('Please accept the Terms & Conditions and Privacy Policy.')
       return
     }
 
@@ -158,7 +169,7 @@ export default function Auth({ onClose }) {
           onClick={onClose}
           type="button"
         >
-          ×
+          Ã—
         </button>
 
         <h2>
@@ -170,6 +181,23 @@ export default function Auth({ onClose }) {
             ? 'Log in to continue your journey.'
             : 'Create your account and start sharing rides.'}
         </p>
+
+        {mode === 'signup' && (
+          <label className="auth-terms">
+            <input
+              type="checkbox"
+              checked={termsAccepted}
+              onChange={(e) => {
+                setTermsAccepted(e.target.checked)
+                setMessage('')
+              }}
+            />
+            <span>
+              I agree to the <Link to="/terms" target="_blank" rel="noopener noreferrer">Terms & Conditions</Link>
+              {' '}and <Link to="/privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</Link>.
+            </span>
+          </label>
+        )}
 
         {/* GOOGLE LOGIN / SIGNUP */}
         <button
@@ -265,3 +293,4 @@ export default function Auth({ onClose }) {
     </div>
   )
 }
+

@@ -12,6 +12,8 @@ import LocationPicker from './components/LocationPicker'
 import RoutePreviewMap from './components/RoutePreviewMap'
 import About from './components/About'
 import Safety from './components/Safety'
+import Privacy from './components/Privacy'
+import Terms from './components/Terms'
 export default function App() {
   const location = useLocation()
   const dateInputRef = useRef(null)
@@ -882,7 +884,13 @@ async function handleBookingResponse(bookingId, decision) {
   if (location.pathname === '/safety') {
     return <Safety />
   }
+if (location.pathname === '/privacy') {
+  return <Privacy />
+}
 
+if (location.pathname === '/terms') {
+  return <Terms />
+}
   return (
     <div>
 
@@ -1857,13 +1865,12 @@ async function handleBookingResponse(bookingId, decision) {
               <a href="mailto:hello@routematee.in">Contact</a>
               <Link to="/safety">Safety guidelines</Link>
             </div>
-
-            <div>
-              <b>Information</b>
-              <a href="#privacy">Privacy policy</a>
-              <a href="#terms">Terms & conditions</a>
-              <a href="#faqs">FAQs</a>
-            </div>
+<div>
+  <b>Information</b>
+  <Link to="/privacy">Privacy policy</Link>
+  <Link to="/terms">Terms & conditions</Link>
+  <a href="#faqs">FAQs</a>
+</div>
 
           </div>
 

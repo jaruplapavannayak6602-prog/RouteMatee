@@ -4653,3 +4653,35 @@ box-shadow:
   }
 }
 
+
+/* Terms and Privacy consent checkbox */
+.auth-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 18px;
+  color: #52645a;
+  font-size: 13px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+
+.auth-box .auth-terms input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  min-width: 17px;
+  margin: 2px 0 0;
+  accent-color: #123D2A;
+  cursor: pointer;
+}
+
+.auth-terms a {
+  color: #123D2A;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+.auth-terms a:hover {
+  color: #6b963c;
+}
+
