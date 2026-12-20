@@ -146,7 +146,11 @@ const [showProfileCompletion, setShowProfileCompletion] = useState(false)
 const [profileName, setProfileName] = useState('')
 const [profilePhone, setProfilePhone] = useState('')
 const [profileSaving, setProfileSaving] = useState(false)
-
+// TERMS & CONDITIONS ACCEPTANCE STATE
+const [showTermsAcceptance, setShowTermsAcceptance] = useState(false)
+const [termsCheckboxAccepted, setTermsCheckboxAccepted] = useState(false)
+const [termsSaving, setTermsSaving] = useState(false)
+const [needsTermsAcceptance, setNeedsTermsAcceptance] = useState(false)
   // MENU STATE
   const [mobileOpen, setMobileOpen] = useState(false)
   const [mobileProfileOpen, setMobileProfileOpen] = useState(false)
@@ -435,13 +439,17 @@ useEffect(() => {
         const { error } = await supabase
           .from('profiles')
           .upsert({
-            id: user.id,
-            full_name: pendingProfile.name,
-            phone: pendingProfile.phone,
-            email: user.email
-          }, {
-            onConflict: 'id'
-          })
+  id: user.id,
+  full_name: pendingProfile.name,
+  phone: pendingProfile.phone,
+  email: user.email,
+  terms_accepted: pendingProfile.terms_accepted,
+  terms_accepted_at: pendingProfile.terms_accepted_at,
+  terms_version: pendingProfile.terms_version,
+  privacy_version: pendingProfile.privacy_version
+}, {
+  onConflict: 'id'
+})
 
         if (error) throw error
 
@@ -453,30 +461,38 @@ useEffect(() => {
       // Otherwise, check the existing profile
       const { data: profile, error } = await supabase
         .from('profiles')
-        .select('full_name, phone')
+        .select('full_name, phone, terms_accepted, terms_accepted_at, terms_version, privacy_version')
         .eq('id', user.id)
         .maybeSingle()
 
       if (error) throw error
 
-      if (!profile || !profile.full_name || !profile.phone) {
-        setProfileName(
-          profile?.full_name ||
-          user.user_metadata?.full_name ||
-          user.user_metadata?.name ||
-          ''
-        )
+     const termsAreCurrent =
+  profile?.terms_accepted === true &&
+  profile?.terms_version === '1.0' &&
+  profile?.privacy_version === '1.0'
+  setNeedsTermsAcceptance(!termsAreCurrent)
 
-        setProfilePhone(
-          profile?.phone ||
-          user.user_metadata?.phone ||
-          ''
-        )
+if (!profile || !profile.full_name || !profile.phone) {
+  setProfileName(
+    profile?.full_name ||
+    user.user_metadata?.full_name ||
+    user.user_metadata?.name ||
+    ''
+  )
 
-        setShowProfileCompletion(true)
-      } else {
-        setShowProfileCompletion(false)
-      }
+  setProfilePhone(
+    profile?.phone ||
+    user.user_metadata?.phone ||
+    ''
+  )
+
+  setShowProfileCompletion(true)
+  setShowTermsAcceptance(false)
+} else {
+  setShowProfileCompletion(false)
+setShowTermsAcceptance(!termsAreCurrent)
+}
 
     } catch (error) {
       console.error('Profile processing error:', error)
@@ -546,14 +562,53 @@ async function handleProfileCompletion(e) {
 
     if (error) throw error
 
-    setShowProfileCompletion(false)
-    alert('Your profile has been saved successfully!')
+  setShowProfileCompletion(false)
+
+if (needsTermsAcceptance) {
+  setShowTermsAcceptance(true)
+}
+
+alert('Your profile has been saved successfully!')
 
   } catch (error) {
     console.error('Profile saving error:', error)
     alert(error.message)
   } finally {
     setProfileSaving(false)
+  }
+}
+// SAVE TERMS & CONDITIONS ACCEPTANCE
+async function handleTermsAcceptance() {
+  if (!authUser || !termsCheckboxAccepted) return
+
+  setTermsSaving(true)
+
+  try {
+    const acceptedAt = new Date().toISOString()
+
+    const { error } = await supabase
+      .from('profiles')
+      .update({
+        terms_accepted: true,
+        terms_accepted_at: acceptedAt,
+        terms_version: '1.0',
+        privacy_version: '1.0'
+      })
+      .eq('id', authUser.id)
+
+    if (error) throw error
+
+    setShowTermsAcceptance(false)
+    setTermsCheckboxAccepted(false)
+    setNeedsTermsAcceptance(false)
+
+    alert('Thank you! Your acceptance has been saved.')
+
+  } catch (error) {
+    console.error('Terms acceptance error:', error)
+    alert(error.message)
+  } finally {
+    setTermsSaving(false)
   }
 }
 async function submit(e) {
@@ -2428,6 +2483,51 @@ if (location.pathname === '/faqs') {
   </div>
 )}
       {/* LOCATION SELECTION POPUP */}
+      {/* MANDATORY TERMS & CONDITIONS ACCEPTANCE */}
+{showTermsAcceptance && (
+  <div className="auth-overlay">
+    <div className="auth-box">
+
+      <h2>Updated Terms & Conditions</h2>
+
+      <p>
+        Before continuing to use RouteMatee, please review and accept
+        our Terms & Conditions and Privacy Policy.
+      </p>
+
+      <label className="auth-terms">
+        <input
+          type="checkbox"
+          checked={termsCheckboxAccepted}
+          onChange={(e) =>
+            setTermsCheckboxAccepted(e.target.checked)
+          }
+        />
+
+        <span>
+          I have read and agree to the{' '}
+          <Link to="/terms" target="_blank" rel="noopener noreferrer">
+            Terms & Conditions
+          </Link>
+          {' '}and{' '}
+          <Link to="/privacy" target="_blank" rel="noopener noreferrer">
+            Privacy Policy
+          </Link>.
+        </span>
+      </label>
+
+      <button
+        type="button"
+        className="auth-submit"
+        onClick={handleTermsAcceptance}
+        disabled={!termsCheckboxAccepted || termsSaving}
+      >
+        {termsSaving ? 'Saving...' : 'Accept & Continue'}
+      </button>
+
+    </div>
+  </div>
+)}
       {showManageAccount && (
   <div className="location-modal-overlay">
     <div className="location-modal manage-account-modal">

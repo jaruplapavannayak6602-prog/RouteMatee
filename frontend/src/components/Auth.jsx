@@ -12,29 +12,49 @@ export default function Auth({ onClose }) {
   const [message, setMessage] = useState('')
   const [termsAccepted, setTermsAccepted] = useState(false)
 
-  // Save profile in Supabase
-  async function saveProfile(user, phoneNumber = '', fullName = '') {
-    const { error } = await supabase
-      .from('profiles')
-      .upsert(
-        {
-          id: user.id,
-          full_name:
-            fullName ||
-            user.user_metadata?.full_name ||
-            user.user_metadata?.name ||
-            '',
-          phone:
-            phoneNumber ||
-            user.user_metadata?.phone ||
-            '',
-          email: user.email
-        },
-        { onConflict: 'id' }
-      )
-
-    if (error) throw error
+ // Save profile in Supabase
+async function saveProfile(
+  user,
+  phoneNumber = '',
+  fullName = '',
+  includeConsent = false
+) {
+  const profileData = {
+    id: user.id,
+    full_name:
+      fullName ||
+      user.user_metadata?.full_name ||
+      user.user_metadata?.name ||
+      '',
+    phone:
+      phoneNumber ||
+      user.user_metadata?.phone ||
+      '',
+    email: user.email
   }
+
+ const consentAccepted =
+  includeConsent || user.user_metadata?.terms_accepted === true
+
+if (consentAccepted) {
+  profileData.terms_accepted = true
+  profileData.terms_accepted_at =
+    user.user_metadata?.terms_accepted_at ||
+    new Date().toISOString()
+
+  profileData.terms_version =
+    user.user_metadata?.terms_version || '1.0'
+
+  profileData.privacy_version =
+    user.user_metadata?.privacy_version || '1.0'
+}
+
+  const { error } = await supabase
+    .from('profiles')
+    .upsert(profileData, { onConflict: 'id' })
+
+  if (error) throw error
+}
 
   // Google Login / Signup
   async function handleGoogleLogin() {
@@ -62,13 +82,17 @@ export default function Auth({ onClose }) {
       }
 
       // Save details before Google redirects the browser
-      localStorage.setItem(
-        'pendingGoogleProfile',
-        JSON.stringify({
-          name: name.trim(),
-          phone: cleanPhone
-        })
-      )
+     localStorage.setItem(
+  'pendingGoogleProfile',
+  JSON.stringify({
+    name: name.trim(),
+    phone: cleanPhone,
+    terms_accepted: true,
+    terms_accepted_at: new Date().toISOString(),
+    terms_version: '1.0',
+    privacy_version: '1.0'
+  })
+)
     }
 
     setLoading(true)
@@ -120,17 +144,21 @@ export default function Auth({ onClose }) {
           email,
           password,
           options: {
-            data: {
-              full_name: name.trim(),
-              phone: cleanPhone
-            }
-          }
+  data: {
+    full_name: name.trim(),
+    phone: cleanPhone,
+    terms_accepted: true,
+    terms_accepted_at: new Date().toISOString(),
+    terms_version: '1.0',
+    privacy_version: '1.0'
+  }
+}
         })
 
         if (error) throw error
 
         if (data.session) {
-          await saveProfile(data.user, cleanPhone, name.trim())
+          await saveProfile(data.user, cleanPhone, name.trim(), true)
           setMessage('Account created successfully!')
           onClose?.()
         } else {
