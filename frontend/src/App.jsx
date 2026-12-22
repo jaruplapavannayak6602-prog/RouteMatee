@@ -54,6 +54,8 @@ const [publishedJourneysLoading, setPublishedJourneysLoading] = useState(false)
 // PASSENGER BOOKING REQUESTS
 const [passengerRequests, setPassengerRequests] = useState([])
 const [showPreviousRides, setShowPreviousRides] = useState(false)
+const [showNotifications, setShowNotifications] = useState(false)
+const [showPublishedJourneys, setShowPublishedJourneys] = useState(false)
 const [tripToCancel, setTripToCancel] = useState(null)
 const [cancellingTrip, setCancellingTrip] = useState(false)
 const [showMyProfile, setShowMyProfile] = useState(false)
@@ -1257,7 +1259,21 @@ if (location.pathname === '/faqs') {
     >
       Manage Account
     </button>
-
+<button
+  type="button"
+  className="btn"
+  onClick={() => {
+    setShowProfileMenu(false)
+    setShowNotifications(true)
+  }}
+>
+  Notifications
+  {notifications.filter(n => !n.is_read).length > 0 && (
+    <span className="journey-badge">
+      {notifications.filter(n => !n.is_read).length}
+    </span>
+  )}
+</button>
     <button
       type="button"
       className="btn"
@@ -1268,6 +1284,25 @@ if (location.pathname === '/faqs') {
     >
       Previous Rides
     </button>
+    <button
+  type="button"
+  className="btn"
+  onClick={() => {
+    setShowProfileMenu(false)
+    setShowPublishedJourneys(true)
+  }}
+>
+  Published Journeys
+</button>
+
+<Link
+  to="/faqs"
+  className="btn"
+  onClick={() => setShowProfileMenu(false)}
+>
+  Help
+</Link>
+
 <button
   type="button"
   className="logout-option"
@@ -1978,61 +2013,6 @@ if (location.pathname === '/faqs') {
 {authUser && (
   <div className="matching-journeys">
 
-    {/* NOTIFICATIONS */}
-    {notifications.length > 0 && (
-      <div className="publisher-notifications">
-
-        <h2>
-          Notifications
-          {notifications.filter(n => !n.is_read).length > 0 && (
-            <span className="journey-badge">
-              {notifications.filter(n => !n.is_read).length} NEW
-            </span>
-          )}
-        </h2>
-
-        {notifications.map(notification => (
-          <div
-            className="published-journey-card"
-            key={notification.id}
-          >
-            <p>{notification.message}</p>
-
-            <p>
-              {new Date(notification.created_at).toLocaleString()}
-            </p>
-
-            {!notification.is_read && (
-              <button
-                type="button"
-                onClick={async () => {
-                  const { error } = await supabase
-                    .from('notifications')
-                    .update({ is_read: true })
-                    .eq('id', notification.id)
-
-                  if (error) {
-                    console.error('Notification update error:', error)
-                    return
-                  }
-
-                  setNotifications(prev =>
-                    prev.map(n =>
-                      n.id === notification.id
-                        ? { ...n, is_read: true }
-                        : n
-                    )
-                  )
-                }}
-              >
-                Mark as Read
-              </button>
-            )}
-          </div>
-        ))}
-
-      </div>
-    )}
 
     {/* PENDING BOOKING REQUESTS */}
     {bookingRequests.some(
@@ -2196,43 +2176,7 @@ if (location.pathname === '/faqs') {
       ))}
   </div>
 )}
-{/* MY PUBLISHED JOURNEYS */}
-<div className="booking-section">
-  <h2>My Published Journeys</h2>
-  <p>Manage the trips you have published.</p>
 
-  {publishedJourneysLoading ? (
-    <p>Loading your journeys...</p>
-  ) : myPublishedJourneys.length === 0 ? (
-    <p>You haven't published any journeys yet.</p>
-  ) : (
-    myPublishedJourneys.map(journey => (
-      <div className="published-journey-card" key={journey.id}>
-        <h3>
-          {journey.pickup_location} → {journey.drop_location}
-        </h3>
-
-        <p>Date: {journey.departure_date}</p>
-        <p>Time: {journey.departure_time}</p>
-        <p>Available seats: {journey.available_seats}</p>
-
-        <p>
-          Status: {journey.journey_status || journey.status || 'Upcoming'}
-        </p>
-
-        {(journey.journey_status || journey.status) !== 'cancelled' && (
-          <button
-            type="button"
-            className="cancel-booking-btn"
-            onClick={() => handleCancelEntireTripClick(journey)}
-          >
-            Cancel Entire Trip
-          </button>
-        )}
-      </div>
-    ))
-  )}
-</div>
   </div>
 )}
     </section>
@@ -2793,6 +2737,140 @@ if (location.pathname === '/faqs') {
     </div>
   </div>
 )}
+
+{/* NOTIFICATIONS POPUP */}
+{showNotifications && (
+  <div className="location-modal-overlay">
+    <div className="location-modal manage-account-modal">
+
+      <button
+        type="button"
+        className="location-modal-close"
+        onClick={() => setShowNotifications(false)}
+      >
+        &#10005;
+      </button>
+
+      <h2>
+        Notifications
+        {notifications.filter(n => !n.is_read).length > 0 && (
+          <span className="journey-badge">
+            {notifications.filter(n => !n.is_read).length} NEW
+          </span>
+        )}
+      </h2>
+
+      {notificationLoading ? (
+        <p>Loading notifications...</p>
+      ) : notifications.length === 0 ? (
+        <p>You don't have any notifications yet.</p>
+      ) : (
+        notifications.map(notification => (
+          <div className="published-journey-card" key={notification.id}>
+            <p>{notification.message}</p>
+            <p>{new Date(notification.created_at).toLocaleString()}</p>
+
+            {!notification.is_read && (
+              <button
+                type="button"
+                onClick={async () => {
+                  const { error } = await supabase
+                    .from('notifications')
+                    .update({ is_read: true })
+                    .eq('id', notification.id)
+
+                  if (error) {
+                    console.error('Notification update error:', error)
+                    return
+                  }
+
+                  setNotifications(prev =>
+                    prev.map(n =>
+                      n.id === notification.id
+                        ? { ...n, is_read: true }
+                        : n
+                    )
+                  )
+                }}
+              >
+                Mark as Read
+              </button>
+            )}
+          </div>
+        ))
+      )}
+
+      <button
+        type="button"
+        className="book-slot-btn"
+        onClick={() => setShowNotifications(false)}
+      >
+        Close
+      </button>
+
+    </div>
+  </div>
+)}
+
+{/* PUBLISHED JOURNEYS POPUP */}
+{showPublishedJourneys && (
+  <div className="location-modal-overlay">
+    <div className="location-modal manage-account-modal">
+
+      <button
+        type="button"
+        className="location-modal-close"
+        onClick={() => setShowPublishedJourneys(false)}
+      >
+        &#10005;
+      </button>
+
+      <h2>Published Journeys</h2>
+      <p>Manage the trips you have published.</p>
+
+      {publishedJourneysLoading ? (
+        <p>Loading your journeys...</p>
+      ) : myPublishedJourneys.length === 0 ? (
+        <p>You haven't published any journeys yet.</p>
+      ) : (
+        myPublishedJourneys.map(journey => (
+          <div className="published-journey-card" key={journey.id}>
+            <h3>
+              {journey.pickup_location} → {journey.drop_location}
+            </h3>
+
+            <p>Date: {journey.departure_date}</p>
+            <p>Time: {journey.departure_time}</p>
+            <p>Available seats: {journey.available_seats}</p>
+            <p>
+              Status: {journey.journey_status || journey.status || 'Upcoming'}
+            </p>
+
+            {(journey.journey_status || journey.status) !== 'cancelled' && (
+              <button
+                type="button"
+                className="cancel-booking-btn"
+                onClick={() => handleCancelEntireTripClick(journey)}
+              >
+                Cancel Entire Trip
+              </button>
+            )}
+          </div>
+        ))
+      )}
+
+      <button
+        type="button"
+        className="book-slot-btn"
+        onClick={() => setShowPublishedJourneys(false)}
+      >
+        Close
+      </button>
+
+    </div>
+  </div>
+)}
+
 {/* CANCEL ENTIRE TRIP CONFIRMATION MODAL */}
 {tripToCancel && (
   <div className="location-modal-overlay">

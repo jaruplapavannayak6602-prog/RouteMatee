@@ -270,7 +270,24 @@
 .profile-dropdown button:hover {
   background: #f0f5f0;
 }
+.profile-dropdown a.btn {
+  display: flex;
+  width: 100%;
+  min-height: 40px;
+  padding: 11px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 14px;
+  background: white;
+}
 
+.profile-dropdown a.btn:hover {
+  background: #f0f5f0;
+}
 .profile-dropdown .logout-option {
   color: #d32f2f;
   font-weight: 700;
