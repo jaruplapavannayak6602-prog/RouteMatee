@@ -410,7 +410,7 @@ if (supabaseAdmin && matchingJourneys.length > 0) {
 
   const { data: profiles, error: profileError } = await supabaseAdmin
     .from('profiles')
-    .select('id, full_name')
+    .select('id, full_name, gender')
     .in('id', userIds)
 
   console.log('User IDs:', userIds)
@@ -420,9 +420,15 @@ if (supabaseAdmin && matchingJourneys.length > 0) {
   if (profileError) {
     console.error('Profile lookup error:', profileError)
   } else {
-    profileMap = Object.fromEntries(
-      profiles.map(profile => [profile.id, profile.full_name])
-    )
+   profileMap = Object.fromEntries(
+  profiles.map(profile => [
+    profile.id,
+    {
+      full_name: profile.full_name,
+      gender: profile.gender
+    }
+  ])
+)
   }
 }
 // Convert old pinned coordinates into readable addresses
@@ -449,7 +455,8 @@ const matches = await Promise.all(
     return {
   ...journey,
 
-  traveller_name: profileMap[journey.user_id] || 'Traveller',
+  traveller_name: profileMap[journey.user_id]?.full_name || 'Traveller',
+traveller_gender: profileMap[journey.user_id]?.gender || '',
 
   pickup_location: pickupAddress,
       drop_location: destinationAddress,

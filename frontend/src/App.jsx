@@ -1770,7 +1770,10 @@ if (location.pathname === '/faqs') {
 
           <div className="journey-card-header">
             <span className="journey-badge">Available Ride</span>
-            <span className="journey-driver">RouteMatee Traveller</span>
+            <span className="journey-driver">
+  {journey.traveller_name || 'Traveller'}
+  {journey.traveller_gender && ` · ${journey.traveller_gender}`}
+</span>
           </div>
 
           <div className="journey-route">
@@ -1810,11 +1813,11 @@ if (location.pathname === '/faqs') {
           </div>
 
           <div className="journey-card-footer">
-            <span>
-              {journey.estimated_fare
-                ? `Estimated fare: &#8377;${journey.estimated_fare}`
-                : 'Fare to be discussed'}
-            </span>
+           <span>
+  {journey.estimated_fare != null && journey.estimated_fare !== ''
+    ? `Estimated fare: ₹ ${Number(journey.estimated_fare).toLocaleString('en-IN')}`
+    : 'Fare to be discussed'}
+</span>
 
             <span className="journey-distance">
               {journey.pickup_distance_km != null
@@ -1891,6 +1894,8 @@ if (location.pathname === '/faqs') {
               <p>From: {booking.pickup_location}</p>
               <p>To: {booking.drop_location}</p>
               <p>Date: {booking.departure_date}</p>
+              <p>Publisher: {booking.publisher_name}</p>
+<p>Gender: {booking.publisher_gender || 'Not provided'}</p>
               <p>Status: Pending</p>
               <button
   type="button"
@@ -1934,9 +1939,10 @@ if (location.pathname === '/faqs') {
 >
   Cancel Booking
 </button>
-          <p>Publisher: {booking.publisher_name}</p>
-          <p>Phone: {booking.publisher_phone}</p>
-          <p>Email: {booking.publisher_email}</p>
+         <p>Publisher: {booking.publisher_name}</p>
+<p>Gender: {booking.publisher_gender || 'Not provided'}</p>
+<p>Phone: {booking.publisher_phone}</p>
+<p>Email: {booking.publisher_email}</p>
         </div>
       ))
   )}
@@ -2631,7 +2637,8 @@ if (location.pathname === '/faqs') {
             <p><strong>To:</strong> {ride.drop_location}</p>
             <p><strong>Date:</strong> {ride.departure_date}</p>
             <p><strong>Time:</strong> {ride.departure_time}</p>
-            <p><strong>Publisher:</strong> {ride.publisher_name}</p>
+           <p><strong>Publisher:</strong> {ride.publisher_name}</p>
+<p><strong>Gender:</strong> {ride.publisher_gender || 'Not provided'}</p>
             {ride.booking_status === 'accepted' && (
   <div className="ride-rating-section">
               <h4>Rate Your Ride</h4>
