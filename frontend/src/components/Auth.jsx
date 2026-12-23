@@ -6,6 +6,7 @@ export default function Auth({ onClose }) {
   const [mode, setMode] = useState('login')
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
+  const [gender, setGender] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -20,18 +21,21 @@ async function saveProfile(
   includeConsent = false
 ) {
   const profileData = {
-    id: user.id,
-    full_name:
-      fullName ||
-      user.user_metadata?.full_name ||
-      user.user_metadata?.name ||
-      '',
-    phone:
-      phoneNumber ||
-      user.user_metadata?.phone ||
-      '',
-    email: user.email
-  }
+  id: user.id,
+  full_name:
+    fullName ||
+    user.user_metadata?.full_name ||
+    user.user_metadata?.name ||
+    '',
+  phone:
+    phoneNumber ||
+    user.user_metadata?.phone ||
+    '',
+  email: user.email,
+  ...(user.user_metadata?.gender
+    ? { gender: user.user_metadata.gender }
+    : {})
+}
 
  const consentAccepted =
   includeConsent || user.user_metadata?.terms_accepted === true
@@ -73,7 +77,10 @@ if (consentAccepted) {
         setMessage('Please enter your full name.')
         return
       }
-
+if (!gender) {
+  setMessage('Please select your gender.')
+  return
+}
       const cleanPhone = phone.replace(/\D/g, '')
 
       if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
@@ -84,10 +91,11 @@ if (consentAccepted) {
       // Save details before Google redirects the browser
      localStorage.setItem(
   'pendingGoogleProfile',
-  JSON.stringify({
-    name: name.trim(),
-    phone: cleanPhone,
-    terms_accepted: true,
+ JSON.stringify({
+  name: name.trim(),
+  phone: cleanPhone,
+  gender: gender,
+  terms_accepted: true,
     terms_accepted_at: new Date().toISOString(),
     terms_version: '1.0',
     privacy_version: '1.0'
@@ -134,6 +142,9 @@ if (consentAccepted) {
 
     try {
       if (mode === 'signup') {
+        if (!gender) {
+  throw new Error('Please select your gender.')
+}
         const cleanPhone = phone.replace(/\D/g, '')
 
         if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
@@ -147,6 +158,7 @@ if (consentAccepted) {
   data: {
     full_name: name.trim(),
     phone: cleanPhone,
+    gender: gender,
     terms_accepted: true,
     terms_accepted_at: new Date().toISOString(),
     terms_version: '1.0',
@@ -263,6 +275,16 @@ if (consentAccepted) {
                 maxLength={10}
                 required
               />
+              <select
+  value={gender}
+  onChange={(e) => setGender(e.target.value)}
+  required
+>
+  <option value="">Select Gender</option>
+  <option value="Male">Male</option>
+  <option value="Female">Female</option>
+  <option value="Non-binary">Non-binary</option>
+</select>
             </>
           )}
 

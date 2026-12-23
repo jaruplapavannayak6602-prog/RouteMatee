@@ -147,6 +147,7 @@ useEffect(() => {
 const [showProfileCompletion, setShowProfileCompletion] = useState(false)
 const [profileName, setProfileName] = useState('')
 const [profilePhone, setProfilePhone] = useState('')
+const [profileGender, setProfileGender] = useState('')
 const [profileSaving, setProfileSaving] = useState(false)
 // TERMS & CONDITIONS ACCEPTANCE STATE
 const [showTermsAcceptance, setShowTermsAcceptance] = useState(false)
@@ -444,6 +445,7 @@ useEffect(() => {
   id: user.id,
   full_name: pendingProfile.name,
   phone: pendingProfile.phone,
+  gender: pendingProfile.gender,
   email: user.email,
   terms_accepted: pendingProfile.terms_accepted,
   terms_accepted_at: pendingProfile.terms_accepted_at,
@@ -463,7 +465,7 @@ useEffect(() => {
       // Otherwise, check the existing profile
       const { data: profile, error } = await supabase
         .from('profiles')
-        .select('full_name, phone, terms_accepted, terms_accepted_at, terms_version, privacy_version')
+        .select('full_name, phone, gender, terms_accepted, terms_accepted_at, terms_version, privacy_version')
         .eq('id', user.id)
         .maybeSingle()
 
@@ -475,7 +477,7 @@ useEffect(() => {
   profile?.privacy_version === '1.0'
   setNeedsTermsAcceptance(!termsAreCurrent)
 
-if (!profile || !profile.full_name || !profile.phone) {
+if (!profile || !profile.full_name || !profile.phone || !profile.gender) {
   setProfileName(
     profile?.full_name ||
     user.user_metadata?.full_name ||
@@ -488,6 +490,11 @@ if (!profile || !profile.full_name || !profile.phone) {
     user.user_metadata?.phone ||
     ''
   )
+  setProfileGender(
+  profile?.gender ||
+  user.user_metadata?.gender ||
+  ''
+)
 
   setShowProfileCompletion(true)
   setShowTermsAcceptance(false)
@@ -543,10 +550,10 @@ async function handleProfileCompletion(e) {
 
   if (!authUser) return
 
-  if (!profileName.trim() || !profilePhone.trim()) {
-    alert('Please enter your name and mobile number.')
-    return
-  }
+ if (!profileName.trim() || !profilePhone.trim() || !profileGender) {
+  alert('Please enter your name, mobile number, and select your gender.')
+  return
+}
 
   setProfileSaving(true)
 
@@ -557,6 +564,7 @@ async function handleProfileCompletion(e) {
         id: authUser.id,
         full_name: profileName.trim(),
         phone: profilePhone.trim(),
+        gender: profileGender,
         email: authUser.email
       }, {
         onConflict: 'id'
@@ -574,6 +582,31 @@ alert('Your profile has been saved successfully!')
 
   } catch (error) {
     console.error('Profile saving error:', error)
+    alert(error.message)
+  } finally {
+    setProfileSaving(false)
+  }
+}
+// UPDATE GENDER FROM MY PROFILE
+async function handleGenderUpdate() {
+  if (!authUser || !profileGender) {
+    alert('Please select your gender.')
+    return
+  }
+
+  setProfileSaving(true)
+
+  try {
+    const { error } = await supabase
+      .from('profiles')
+      .update({ gender: profileGender })
+      .eq('id', authUser.id)
+
+    if (error) throw error
+
+    alert('Gender updated successfully!')
+  } catch (error) {
+    console.error('Gender update error:', error)
     alert(error.message)
   } finally {
     setProfileSaving(false)
@@ -2406,7 +2439,16 @@ if (location.pathname === '/faqs') {
           onChange={(e) => setProfilePhone(e.target.value)}
           required
         />
-
+<select
+  value={profileGender}
+  onChange={(e) => setProfileGender(e.target.value)}
+  required
+>
+  <option value="">Select Gender</option>
+  <option value="Male">Male</option>
+  <option value="Female">Female</option>
+  <option value="Non-binary">Non-binary</option>
+</select>
         <input
           type="email"
           value={authUser?.email || ''}
@@ -2989,7 +3031,28 @@ if (location.pathname === '/faqs') {
           <strong>Email:</strong>{' '}
           {authUser.email}
         </p>
+<p>
+  <strong>Gender:</strong>
+</p>
 
+<select
+  value={profileGender}
+  onChange={(e) => setProfileGender(e.target.value)}
+>
+  <option value="">Select Gender</option>
+  <option value="Male">Male</option>
+  <option value="Female">Female</option>
+  <option value="Non-binary">Non-binary</option>
+</select>
+
+<button
+  type="button"
+  className="book-slot-btn"
+  onClick={handleGenderUpdate}
+  disabled={profileSaving}
+>
+  {profileSaving ? 'Saving...' : 'Save Gender'}
+</button>
         <p>
           <strong>Account:</strong> Google / RouteMatee
         </p>
