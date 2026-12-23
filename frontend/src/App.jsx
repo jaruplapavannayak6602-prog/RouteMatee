@@ -2114,7 +2114,19 @@ if (location.pathname === '/faqs') {
         >
           <span className="journey-badge">ACCEPTED</span>
 
-          <h3>{booking.passenger_name}</h3>
+         <h3>{booking.passenger_name || 'Passenger'}</h3>
+
+<p>
+  <strong>Gender:</strong> {booking.passenger_gender || 'Not provided'}
+</p>
+
+<p>
+  <strong>Phone:</strong> {booking.passenger_phone || 'Not provided'}
+</p>
+
+<p>
+  <strong>Email:</strong> {booking.passenger_email || 'Not provided'}
+</p>
 
           <p>From: {booking.pickup_location}</p>
           <p>To: {booking.drop_location}</p>
