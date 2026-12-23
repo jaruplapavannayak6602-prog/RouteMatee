@@ -476,7 +476,7 @@ useEffect(() => {
   profile?.terms_version === '1.0' &&
   profile?.privacy_version === '1.0'
   setNeedsTermsAcceptance(!termsAreCurrent)
-
+setProfileGender(profile?.gender || '')
 if (!profile || !profile.full_name || !profile.phone || !profile.gender) {
   setProfileName(
     profile?.full_name ||
@@ -570,9 +570,10 @@ async function handleProfileCompletion(e) {
         onConflict: 'id'
       })
 
-    if (error) throw error
+   if (error) throw error
 
-  setShowProfileCompletion(false)
+setProfileGender(profileGender)
+setShowProfileCompletion(false)
 
 if (needsTermsAcceptance) {
   setShowTermsAcceptance(true)
@@ -587,31 +588,7 @@ alert('Your profile has been saved successfully!')
     setProfileSaving(false)
   }
 }
-// UPDATE GENDER FROM MY PROFILE
-async function handleGenderUpdate() {
-  if (!authUser || !profileGender) {
-    alert('Please select your gender.')
-    return
-  }
 
-  setProfileSaving(true)
-
-  try {
-    const { error } = await supabase
-      .from('profiles')
-      .update({ gender: profileGender })
-      .eq('id', authUser.id)
-
-    if (error) throw error
-
-    alert('Gender updated successfully!')
-  } catch (error) {
-    console.error('Gender update error:', error)
-    alert(error.message)
-  } finally {
-    setProfileSaving(false)
-  }
-}
 // SAVE TERMS & CONDITIONS ACCEPTANCE
 async function handleTermsAcceptance() {
   if (!authUser || !termsCheckboxAccepted) return
@@ -3032,27 +3009,9 @@ if (location.pathname === '/faqs') {
           {authUser.email}
         </p>
 <p>
-  <strong>Gender:</strong>
+  <strong>Gender:</strong>{' '}
+  {profileGender || 'Not provided'}
 </p>
-
-<select
-  value={profileGender}
-  onChange={(e) => setProfileGender(e.target.value)}
->
-  <option value="">Select Gender</option>
-  <option value="Male">Male</option>
-  <option value="Female">Female</option>
-  <option value="Non-binary">Non-binary</option>
-</select>
-
-<button
-  type="button"
-  className="book-slot-btn"
-  onClick={handleGenderUpdate}
-  disabled={profileSaving}
->
-  {profileSaving ? 'Saving...' : 'Save Gender'}
-</button>
         <p>
           <strong>Account:</strong> Google / RouteMatee
         </p>
