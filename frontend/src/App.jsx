@@ -1304,7 +1304,38 @@ if (location.pathname === '/faqs') {
 >
   Published Journeys
 </button>
+<button
+  type="button"
+  className="btn"
+  onClick={async () => {
+    setShowProfileMenu(false)
 
+    const shareData = {
+      title: 'Join RouteMatee',
+      text: 'Hey! Check out RouteMatee. Find people travelling on your route, share a cab, and split the fare. Same Route. Same Ride. Half the Fare!',
+      url: 'https://route-matee.vercel.app/'
+    }
+
+    try {
+      if (navigator.share) {
+        await navigator.share(shareData)
+      } else if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(
+          `${shareData.text}\n${shareData.url}`
+        )
+        alert('Referral message and link copied successfully!')
+      } else {
+        window.prompt('Copy your RouteMatee referral link:', shareData.url)
+      }
+    } catch (error) {
+      if (error.name !== 'AbortError') {
+        alert('Unable to share. Please try again.')
+      }
+    }
+  }}
+>
+  Refer Friends
+</button>
 <Link
   to="/faqs"
   className="btn"
