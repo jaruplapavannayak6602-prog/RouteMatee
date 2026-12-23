@@ -1767,14 +1767,9 @@ if (location.pathname === '/faqs') {
     <div className="published-journey-results">
       {matchingJourneys.map((journey) => (
         <div className="published-journey-card" key={journey.id}>
-
-          <div className="journey-card-header">
-            <span className="journey-badge">Available Ride</span>
-            <span className="journey-driver">
-  {journey.traveller_name || 'Traveller'}
-  {journey.traveller_gender && ` · ${journey.traveller_gender}`}
-</span>
-          </div>
+<div className="journey-card-header">
+  <span className="journey-badge">Available Ride</span>
+</div>
 
           <div className="journey-route">
             <div>
@@ -1829,11 +1824,16 @@ if (location.pathname === '/faqs') {
 <div className="traveller-profile">
   <h4>TRAVELLER DETAILS</h4>
 
-  <div className="traveller-info">
-    <p>
-      <strong>Name:</strong> {journey.traveller_name}
-    </p>
-  </div>
+ <div className="traveller-info">
+  <p>
+    <strong>Name:</strong> {journey.traveller_name || 'Traveller'}
+    {journey.traveller_gender && (
+      <span className="traveller-gender">
+        &nbsp;&nbsp;&nbsp;<strong>Gender:</strong> {journey.traveller_gender}
+      </span>
+    )}
+  </p>
+</div>
 </div>
 
 {/* BOOK SLOT BUTTON */}
