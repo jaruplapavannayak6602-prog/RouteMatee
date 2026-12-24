@@ -1194,7 +1194,11 @@ if (location.pathname === '/faqs') {
 
           <a className="brand" href="#home" aria-label="RouteMatee home">
             <span className="brand-mark">
-              <Route size={22} />
+              <img
+                className="brand-icon-image"
+               src="/routematee-logo.png"
+                alt=""
+              />
             </span>
             <span>
               Route<span className="brand-light">Matee</span>
@@ -2386,14 +2390,18 @@ if (location.pathname === '/faqs') {
 
         <div className="footer-main">
 
-          <a className="brand brand-footer" href="#home">
+          <a className="brand brand-footer" href="#home" aria-label="RouteMatee home">
             <span className="brand-mark">
-              <Route size={22} />
+              <img
+                className="brand-icon-image"
+               src="/routematee-footer-logo.png"
+                alt=""
+              />
             </span>
 
             <span>
               Route<span className="brand-light">Matee</span>
-              <small>SAME ROUTE. SAME RIDE. HALF THE FARE.</small>
+              <small>TRAVEL TOGETHER</small>
             </span>
           </a>
 

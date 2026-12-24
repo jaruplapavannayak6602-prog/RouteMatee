@@ -10,6 +10,7 @@ export default defineConfig({
 
       includeAssets: [
         'routematee-icon.svg',
+        'routematee-logo.png',
         'apple-touch-icon.png'
       ],
 
@@ -36,12 +37,7 @@ export default defineConfig({
             type: 'image/png',
             purpose: 'any'
           },
-          {
-            src: '/routematee-icon.svg',
-            sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any'
-          }
+
         ]
       }
     })
